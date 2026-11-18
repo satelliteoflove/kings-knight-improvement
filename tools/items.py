@@ -2,7 +2,11 @@
 """Count the items in each stage and cave, from the ROM.
 
 Items reach the map two ways: from the placement tables ($CB93/$CBA7/$CBBB, read at $B773), and
-built into the map's own tiles (rows decoded at $B69B, tile numbers from the table at $CB77).
+built into the map's own tiles (rows decoded at $B69B, tile numbers from the table at $CB77). The
+two often name the same square, so items are counted by position.
+
+Toby's element D is in neither. The "?" in his stage carries him to row $87 and $8225 then lays
+out a column of tiles from the table at $8268: five life-ups and element D.
 """
 import collections
 import importlib.util
@@ -32,14 +36,14 @@ def w(a):
 
 
 def from_tables(n):
-    rows, values = w(0xCB93 + 2 * n), w(0xCBBB + 2 * n)
-    found = collections.Counter()
+    rows, cols, values = w(0xCB93 + 2 * n), w(0xCBA7 + 2 * n), w(0xCBBB + 2 * n)
+    found = {}
     for i in range(256):
         if b(rows + i) == 0xFF:
             break
         v = b(values + i)
         if v >= 0x80 and v - 0x7F in ITEM:
-            found[ITEM[v - 0x7F]] += 1
+            found[(b(rows + i), b(cols + i) >> 4)] = ITEM[v - 0x7F]
     return found
 
 
@@ -47,7 +51,8 @@ def from_map(n):
     p = w(0xCBCF + 2 * n)
     tiles = w(0xCB77 + 2 * TILESET[n])
     row = [0] * 16
-    found = collections.Counter()
+    found = {}
+    r = 0
     while True:
         mask = b(p) << 8 | b(p + 1)
         p += 2
@@ -61,25 +66,35 @@ def from_map(n):
             row[x] ^= v
         if row[15] == 0xFF:
             return found
-        for code in row:
-            tile = b(tiles + code) if code < 0xC0 else (0x04 if code == 0xD8 else b(0xB7CD + code - 0xC0))
-            if tile >> 3 in ITEM:
-                found[ITEM[tile >> 3]] += 1
+        for x, code in enumerate(row):
+            if code < 0xC0 and b(tiles + code) >> 3 in ITEM:
+                found[(r, 15 - x)] = ITEM[b(tiles + code) >> 3]
+        r += 1
+
+
+def items(n):
+    return {**from_map(n), **from_tables(n)}
 
 
 def main():
-    totals = {}
+    totals = {n: collections.Counter(items(n).values()) for n in range(len(NAMES))}
     for n, name in enumerate(NAMES):
-        t, m = from_tables(n), from_map(n)
-        totals[n] = t + m
-        print(f"{name:24} tables {dict(t)}\n{'':24} map    {dict(m)}")
+        print(f"{name:24} {dict(totals[n])}")
     print()
     for hero in range(4):
         t = totals[hero] + totals[hero + 5]
         t[START[hero]] += 1
+        if hero == 3:
+            t["D"] += 1                     # from the "?" (see above)
+            t["life+"] += 5
         level = sum(min(t[k], c) for k, c in CAP.items())
         print(f"{NAMES[hero]:9} level {level:2}  " + "  ".join(f"{k} {t[k]}/{c}" for k, c in CAP.items())
               + "  elements " + "".join(e for e in "ABCD" if t[e]))
+    print()
+    print("Toby's stage, rows 112 to 140:")
+    for (r, c), name in sorted(items(3).items()):
+        if 112 <= r <= 140:
+            print(f"  row {r} column {c}: {name}")
 
 
 main()

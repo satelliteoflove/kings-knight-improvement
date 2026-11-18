@@ -94,26 +94,30 @@ In fact they are replaced even if you do.
 
 ## Items available (`tools/items.py`)
 
-Counted from the ROM, not by playing. Items come from the placement tables and from the map's own
-tiles, in the stage and in its cave. Each hero starts with one free point (`$B2BB`: speed for Ray
-Jack and Toby, jump for Kaliva, shield for Barusa), and the caps are weapon 3, shield 3, speed 7,
-jump 7, so level 20 at most.
+Counted from the ROM, by position, not by playing. Items come from the placement tables and from
+the map's own tiles, in the stage and in its cave. Each hero starts with one free point (`$B2BB`:
+speed for Ray Jack and Toby, jump for Kaliva, shield for Barusa), and the caps are weapon 3,
+shield 3, speed 7, jump 7, so level 20 at most.
 
-| Hero | Weapon | Shield | Speed | Jump | Level possible | Elements found by the count |
-|---|---|---|---|---|---|---|
-| Ray Jack | 3/3 | 4/3 | 7/7 | 7/7 | 20 | A B C D |
-| Kaliva | 3/3 | 3/3 | 7/7 | 7/7 | 20 | A B C D |
-| Barusa | 3/3 | 3/3 | 7/7 | 7/7 | 20 | A B C D |
-| Toby | 3/3 | 3/3 | 7/7 | 7/7 | 20 | A B C |
+All four heroes can reach exactly level 20 and no more: every stat item in the stage and its cave
+is needed, with none to spare. All 16 elements exist. In every case element B is in the hero's
+cave, and A, C and D are in the stage itself, except Toby's D.
 
-So level 20 takes every stat item in the stage and its cave, with one shield to spare for Ray Jack
-and nothing to spare for anyone else. Toby's element D is in neither source. His stage has a `?`
-item whose routine (`$9D10`) does something extra for him, which may be how D appears. Holding
-Select on entering Toby's cave loads a different cave (`$8C44`) with 11 more life-ups in its table.
+### Toby's element D
+
+Tested in Mesen (`tools/scenarios/toby_d.lua`), with a `?` tile placed under Toby in column 8 and
+deaths switched off; the rest was the game's own code, and holding Up collected D.
+
+The `?` in his stage is at row 117, column 8, with life-downs on three sides of it (rows 116 and
+117, columns 7 to 9). Taking it (`$9D10`, `$81F0-$8267`) locks Toby, carries him forward until the
+map row counter `$A3` reaches `$87`, stops the scroll, and lays a column of land over the water
+from the table at `$8268`: five life-ups and element D. Walking up it collects them all.
+
+Holding Select on entering Toby's cave loads a different cave (`$8C44`), with the same B and
+weapon and 11 life-ups instead of 3.
 
 ## To test
 
-- Where does Toby's element D come from?
 - Can each spell window be passed without its spell, and what happens if not? A ride through
   stage 5 with deaths switched off (`tools/scenarios/stage5_survey.lua`, 9,000 frames, as far as
   the third window) cannot answer this: it needs a run where the party can die.
