@@ -1,0 +1,80 @@
+# King's Knight (USA): findings
+
+Everything here comes from reading the ROM statically and from the instruction booklet.
+**None of it has been run in an emulator yet.** Items under "To test" are the ones a design
+depends on.
+
+## The ROM
+
+| | |
+|---|---|
+| File | `King's Knight (USA).nes` (git-ignored, never commit it) |
+| Size | 65,552 bytes: 16-byte iNES header, 32 KB PRG, 32 KB CHR |
+| Mapper | 3 (CNROM), no battery |
+| SHA-1 | `b43816495eb567d88fb2f25cdd9950384fa5c905` |
+| CRC32 | `d8abbfd8` |
+| Vectors | NMI `$BEB3`, reset `$8E52`, IRQ `$0000` |
+
+Free space is tight. Runs of a repeated byte 24 long or more: 159 bytes at `$FF5B`, 40 at `$FED5`,
+34 at `$DBE2` (about 233 bytes, and not yet confirmed unused). Anything bigger than a small hook
+probably needs a larger ROM.
+
+## Heroes and elements
+
+Records of 7 bytes at `$05EA`, one per hero, in the order Ray Jack, Kaliva, Barusa, Toby
+(`$9531` copies one to `$99-$9F`, `$9542` copies it back):
+
+| Offset | Zero page | Meaning |
+|---|---|---|
+| +0 | `$99` | Dead flag |
+| +1 | `$9A` | Life (12 at most) |
+| +2 to +5 | `$9B-$9E` | Weapon, shield, speed, jump |
+| +6 | `$9F` | Elements found in that hero's stage: A `$01`, B `$02`, C `$04`, D `$08` |
+
+So the elements live at `$05F0`, `$05F7`, `$05FE` and `$0605`. There are 16 in all: each of the
+four stages holds one each of A, B, C and D. `$9CF9` sets the bit on pickup.
+
+## Spells (`$828E-$82DF`)
+
+Stage 5 has four windows, from the table at `$835F` (start, end, spell number; compared with a
+value worked out from the scroll in `$8329`):
+
+| Window | Spell | Leader needed | Element | Booklet's description |
+|---|---|---|---|---|
+| `$1E-$2D` | 1 | Kaliva | A | Defeat enemies in the water |
+| `$4B-$59` | 2 | Toby | B | Destroy monoliths |
+| `$5C-$87` | 3 | Barusa | C | Change into a dragon |
+| `$BE-$CE` | 4 | Ray Jack | D | Change into a winged horse |
+
+Pressing B casts only if all of these hold, and otherwise the routine returns with no sound or
+message:
+
+- the party count `$8D` is 4, so all four heroes are alive;
+- no spell is active (`$DA` is 0);
+- the scroll is inside a window (`$D8` set);
+- the leader `$89` is the hero the window wants (`$836B`);
+- **all four** heroes' element bytes have that spell's bit.
+
+## Stage 5 party (`$8964-$89FC`)
+
+Living heroes join the party. Life is pooled and divided among them. Weapon, shield, speed and
+jump each become the **lowest** value among the party (`$89DA-$89E5`).
+
+## Continue Mode
+
+The booklet (pages 5, 12, 13) describes it: Reset, Select at the title screen, pick heroes with A,
+Start, and those heroes' stages are played again.
+
+In the code: reset keeps RAM when the signature at `$078D` is intact (`$8E6C`). A cold start sets
+`$0520` to 1, and entering stage 5 clears it (`$8969`). Select at the title screen opens the
+hero screen only when `$0520` is 0 (`$86B9-$87BB`), so the mode unlocks once stage 5 has been
+reached. The hero screen shows each hero's elements as asterisks in the order A to D (`$8A05`)
+and level as the sum of the four stats (`$8A26`). Nothing in the game itself mentions any of this.
+
+## To test
+
+- Does Continue Mode behave as the booklet says, including keeping elements and reviving a dead
+  hero? (The booklet's pictures suggest a dead Barusa comes back.)
+- Can each spell window be passed without its spell, and what happens if not?
+- Does a hero dying during stage 5 lower `$8D` and so rule out every later spell?
+- Are the free-space runs above really unused?
