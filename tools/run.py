@@ -87,7 +87,8 @@ def main():
     with tempfile.NamedTemporaryFile("w", suffix=".lua", delete=False) as f:
         f.write(script)
     try:
-        p = subprocess.run(["mesen2", "--testRunner", f"--timeout={a.timeout}",
+        p = subprocess.run(["mesen2", "--testRunner", "--doNotSaveSettings", "--nes.port1.type=NesController",
+                            f"--timeout={a.timeout}",
                             os.path.abspath(a.rom), f.name],
                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
                            timeout=a.timeout + 30)

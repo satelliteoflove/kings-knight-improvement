@@ -15,9 +15,9 @@ depends on.
 | CRC32 | `d8abbfd8` |
 | Vectors | NMI `$BEB3`, reset `$8E52`, IRQ `$0000` |
 
-Free space is tight. Runs of a repeated byte 24 long or more: 159 bytes at `$FF5B`, 40 at `$FED5`,
-34 at `$DBE2` (about 233 bytes, and not yet confirmed unused). Anything bigger than a small hook
-probably needs a larger ROM.
+Free space is tight. The only real gap is 159 bytes at `$FF5B-$FFF9`. The runs at `$FED5` (`$FF`)
+and `$DBE2` look empty but are map and placement data. The patch uses all of the gap, plus 20 bytes
+freed at `$8854`, and fits with nothing to spare.
 
 ## Heroes and elements
 
@@ -122,4 +122,14 @@ weapon and 11 life-ups instead of 3.
   stage 5 with deaths switched off (`tools/scenarios/stage5_survey.lua`, 9,000 frames, as far as
   the third window) cannot answer this: it needs a run where the party can die.
 - Does a hero dying during stage 5 lower `$8D` and so rule out every later spell?
-- Are the free-space runs above really unused?
+
+## The patch (`src/patch.asm`, built by `tools/build.py`)
+
+Stays on CNROM. `tools/scenarios/flow.lua` plays the whole flow with forced stage clears and
+deaths. `tools/scenarios/regress.lua` compares work RAM frame by frame with the original over the
+title, the attract demo and 6,000 frames of a first stage under scripted input. They agree except
+for scratch bytes on nine frames, in three groups of three, each back in step straight afterwards
+(the map loader's temporaries, caught at a different point in their work).
+
+Mesen gives an unknown ROM no controller when its port is set to none, so `tools/run.py` asks for
+one on the command line.
