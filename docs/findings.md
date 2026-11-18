@@ -71,10 +71,31 @@ hero screen only when `$0520` is 0 (`$86B9-$87BB`), so the mode unlocks once sta
 reached. The hero screen shows each hero's elements as asterisks in the order A to D (`$8A05`)
 and level as the sum of the four stats (`$8A26`). Nothing in the game itself mentions any of this.
 
+### Tested in Mesen (`tools/scenarios/continue.lua`)
+
+The stage clear and the death were forced (the clear by poking `$1B`, `$1C`, `$1D` and `$76`, the
+death by jumping to the game's own `$9667`), and the records were poked to known values. The rest
+is the game's own code.
+
+- Before stage 5 has been reached, Select at the title screen does nothing. After it, Reset and
+  Select open the hero screen, and all four records survive the Reset.
+- The hero screen shows the asterisks and `DEAD` as the booklet says.
+- Replaying a stage **starts that hero from nothing**: life 12, every stat back to its starting
+  value and elements 0 (`$B1D7`).
+- Clearing the replay revives a dead hero, and the record becomes what that run collected. Barusa
+  went from dead with elements `F` to alive with `4`, having picked up only C, and from level 18
+  to level 1.
+- Dying in the replay marks the hero dead and leaves the record as that run left it. Kaliva went
+  from elements `5` to dead with `0`.
+- Heroes not chosen are untouched.
+
+The booklet says you risk losing a hero's items "if you do not successfully complete the stage".
+In fact they are replaced even if you do.
+
 ## To test
 
-- Does Continue Mode behave as the booklet says, including keeping elements and reviving a dead
-  hero? (The booklet's pictures suggest a dead Barusa comes back.)
-- Can each spell window be passed without its spell, and what happens if not?
+- Can each spell window be passed without its spell, and what happens if not? A ride through
+  stage 5 with deaths switched off (`tools/scenarios/stage5_survey.lua`, 9,000 frames, as far as
+  the third window) cannot answer this: it needs a run where the party can die.
 - Does a hero dying during stage 5 lower `$8D` and so rule out every later spell?
 - Are the free-space runs above really unused?
