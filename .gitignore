@@ -1,0 +1,5 @@
+*.nes
+*.sav
+*.srm
+build/
+__pycache__/
