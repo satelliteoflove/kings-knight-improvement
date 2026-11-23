@@ -133,3 +133,23 @@ for scratch bytes on nine frames, in three groups of three, each back in step st
 
 Mesen gives an unknown ROM no controller when its port is set to none, so `tools/run.py` asks for
 one on the command line.
+
+## Slowdown (`tools/scenarios/perf_survey.lua`)
+
+The main loop sets `$19` at `$BB36` and waits for the NMI to clear it. The NMI scrolls the map and
+reads the pad every frame regardless, so when the loop runs long the screen keeps scrolling at full
+speed while the heroes, enemies and shots slow down. A dropped frame is an NMI that finds `$19`
+still 0.
+
+Survey: each stage and cave ridden by a bot that can't die, tapping A as fast as the game takes it
+(it fires only on a new press) and weaving left and right, once with a starting hero and once with
+every stat at its cap. Counted per second of play.
+
+- Stages 1 to 4 and all four caves: next to nothing (6 frames a stage, at the start and the end).
+  The caves were never finished: the bot can't kill the dragon, so it sat there for the full eight
+  minutes, still with no dropped frames.
+- Stage 5: 418 of 28,797 frames (1.5%) with the starting party, 120 (0.4%) with the strong one.
+  Nearly all of it falls between map rows 107 and 128, the grey boulder maze, where the starting
+  party lost up to half its frames for about 30 seconds.
+
+A bot that can't die and weaves on a timer is not a player, so busier moments than these may exist.
