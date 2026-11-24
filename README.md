@@ -48,6 +48,11 @@ patched ROM is the same size as the original.
 
 **This has only been tested in an emulator.** It hasn't been tried on a real NES or a flash cart.
 
+- RetroArch with the Mesen core (0.9.9): I played it through to the ending, using replays from
+  the new hero screen for one hero and for several at once, until every hero had all four
+  elements. Then I finished the last stage, beat the dragon, and checked that a new game after
+  the ending starts every hero over. I played a test build in which nothing took away life
+  (getting crushed still killed), which doesn't touch anything the patch changes.
 - Mesen 2 (2.1.1): scripted runs through the new hero screen, replays, deaths during replays and
   new games. A separate run compared the patched game with the original over the title screen,
   the attract demo and a few minutes of the first stage, and the two played the same.
