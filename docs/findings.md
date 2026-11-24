@@ -134,10 +134,8 @@ for scratch bytes on nine frames, in three groups of three, each back in step st
 Mesen gives an unknown ROM no controller when its port is set to none, so `tools/run.py` asks for
 one on the command line.
 
-## Ideas, not yet built
+## Ideas considered and dropped
 
-- A "retry?" option on the screen at the end of a hero's stage, offered only if that hero is
-  still missing an element. The tally screen already shows which elements they have, but the
-  game then goes straight on to the next stage, so the only way back is the warning before stage
-  5. Chris is considering it; it isn't decided. It would need space the ROM doesn't have (0 bytes
-  free), so it would probably mean moving to MMC3.
+- A "retry?" option on the screen at the end of a hero's stage, offered if that hero was still
+  missing an element. Dropped: the warning before stage 5, which lets you replay any hero, was
+  judged to be enough.
