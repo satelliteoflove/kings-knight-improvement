@@ -133,3 +133,9 @@ for scratch bytes on nine frames, in three groups of three, each back in step st
 
 Mesen gives an unknown ROM no controller when its port is set to none, so `tools/run.py` asks for
 one on the command line.
+
+## Ideas considered and dropped
+
+- A "retry?" option on the screen at the end of a hero's stage, offered if that hero was still
+  missing an element. Dropped: the warning before stage 5, which lets you replay any hero, was
+  judged to be enough.

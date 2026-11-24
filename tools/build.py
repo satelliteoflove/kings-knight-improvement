@@ -1,32 +1,18 @@
 #!/usr/bin/env python3
-"""Build the patched ROM: build/kings-knight-improved.nes (and an IPS patch beside it)."""
+"""Build the patched ROM, build/kings-knight-improved.nes, and the BPS patch beside it."""
 import glob
 import os
 import shutil
 import subprocess
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import mkbps  # noqa: E402
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ROM = glob.glob(os.path.join(ROOT, "*.nes"))[0]
 OUT = os.path.join(ROOT, "build", "kings-knight-improved.nes")
-IPS = os.path.join(ROOT, "build", "kings-knight-improved.ips")
-
-
-def ips(old, new):
-    out = bytearray(b"PATCH")
-    i = 0
-    while i < len(new):
-        if old[i] == new[i]:
-            i += 1
-            continue
-        j = i
-        while j < len(new) and j - i < 0xFFFF and (old[j] != new[j] or new[j:j + 4] != old[j:j + 4]):
-            j += 1
-        if i == 0x454F46:
-            sys.exit("offset clashes with the IPS end marker")
-        out += i.to_bytes(3, "big") + (j - i).to_bytes(2, "big") + new[i:j]
-        i = j
-    return bytes(out + b"EOF")
+BPS = os.path.join(ROOT, "build", "kings-knight-improved.bps")
 
 
 def main():
@@ -45,9 +31,13 @@ def main():
     old, new = open(ROM, "rb").read(), open(OUT, "rb").read()
     if len(old) != len(new):
         sys.exit(f"size changed: {len(old)} -> {len(new)}")
-    open(IPS, "wb").write(ips(old, new))
+    patch = mkbps.create(old, new)
+    if mkbps.apply(old, patch) != new:              # apply() also checks all three checksums
+        sys.exit("the BPS patch does not reproduce the build")
+    open(BPS, "wb").write(patch)
     changed = sum(a != b for a, b in zip(old, new))
     print(f"{changed} bytes differ from the original; {OUT}")
+    print(f"{BPS}: {len(patch)} bytes")
 
 
 main()
