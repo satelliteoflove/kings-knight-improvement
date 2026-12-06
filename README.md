@@ -1,15 +1,15 @@
 # King's Knight: Improvement Patch
 
-This patch is for *King's Knight* on the NES. It doesn't change how the game plays. What it does
-is tell you when you're about to go into the last stage without what you need, and make it a lot
-less painful to go back and get it.
+This patch is for *King's Knight* on the NES. It makes the buildup to the final stage less
+frustrating without changing how the stages play. It tells you when you're about to go into the
+last stage without what you need, and makes it a lot less painful to go back and get it.
 
-In the original, each spell in the last stage needs its element from all four heroes' stages, 16
-elements in all, and a spell only works while all four heroes are alive. Nothing in the game tells
-you any of this. If something's missing, you find out in the last stage when a spell doesn't work,
-with no hint as to why. The game does have a way to go back and replay a hero's stage, but it's
-only described in the manual (Reset, then Select at the title screen), and a replay starts that
-hero over from nothing, so going back could leave them weaker than before.
+The last stage has four spells. Each one needs an element from every hero's stage, so there are
+16 elements to find in all. A spell also only works while all four heroes are alive. Nothing in
+the game tells you any of this. If something's missing, you find out in the last stage when a
+spell doesn't work, with no hint as to why. The game does have a way to go back and replay a
+hero's stage, but it's only described in the manual (Reset, then Select at the title screen), and
+a replay starts that hero over from nothing, so going back could leave them weaker than before.
 
 ## What's changed
 
@@ -52,7 +52,7 @@ patched ROM is the same size as the original.
   the new hero screen for one hero and for several at once, until every hero had all four
   elements. Then I finished the last stage, beat the dragon, and checked that a new game after
   the ending starts every hero over. I played a test build in which nothing took away life
-  (getting crushed still killed), which doesn't touch anything the patch changes.
+  (getting crushed still killed). Infinite health doesn't affect anything the patch changes.
 - Mesen 2 (2.1.1): scripted runs through the new hero screen, replays, deaths during replays and
   new games. A separate run compared the patched game with the original over the title screen,
   the attract demo and a few minutes of the first stage, and the two played the same.
