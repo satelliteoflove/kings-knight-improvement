@@ -2,7 +2,7 @@
 --
 --   tools/run.py tools/scenarios/howto.lua --rom build/kings-knight-improved.nes --out build/howto
 
-local PAGES = 3
+local PAGES = 4
 
 function scenario()
   wait(150)

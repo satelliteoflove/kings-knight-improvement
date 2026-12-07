@@ -1,8 +1,8 @@
 # King's Knight (USA): findings
 
-Everything here comes from reading the ROM statically and from the instruction booklet.
-**None of it has been run in an emulator yet.** Items under "To test" are the ones a design
-depends on.
+This started as notes from reading the ROM and the instruction booklet. Much of it has since been
+tested in an emulator, and each section says where: the tests are the scripts in
+`tools/scenarios/`. Items under "To test" are the ones still open.
 
 ## The ROM
 
@@ -173,8 +173,49 @@ and none raised. The ride with it, having taken the sphere two rows earlier, had
 In Toby's stage it removes itself and sets `$D4`, which leads to the land strip with five Life Ups
 and element D (`$81F0-$8267`; tested earlier with `tools/scenarios/toby_d.lua`).
 
-What the stats do in play (how much a Shield point saves, how far a Jump point goes) is also still
-to be read.
+What the stats do in play is in the next section.
+
+## What the stats do
+
+Read from the code, then tested by `tools/scenarios/stats.lua`, which plays Ray Jack's stage with
+each stat poked to each of its values and watches the game's own routines as they run.
+
+**Life** (`$9A`) starts every stage at 12, its most, and shows as the bar at the top of the
+screen: 48 pixels, 4 to a point (`$B54E`). Only two things take it away: a Life Down (1) and a hit
+(`$A145`, below). Being crushed at the bottom of the screen kills outright.
+
+**Shield** (`$9C`). A hit takes 4 less the Shield number (`$A15F-$A16E`), from an enemy's shot
+(`$A13D`) or its touch (`$AE7B`) alike. Tested: one hit took 4, 3, 2 and 1 at Shield 0 to 3. So
+from a full bar a hero stands 3 hits with no Shield and 12 with three.
+
+**Weapon** (`$9B`). Three things, all tested:
+
+- He has one shot in the air at Weapon 0 and two from 1 up (`$8F19-$8F2B`). Seen: 1, 2, 2, 2.
+- A shot adds Weapon + 1 to what it hits. For an enemy (`$AE02`) that is counted against the
+  enemy's toughness, 0 to 4 by its kind (`$A4AA`). Seen: 1, 2, 3 and 4. So at Weapon 3 one shot
+  kills any of them. The same Weapon + 1 goes to the last stage's buildings (`$9070`, four times
+  as much when the leader is the hero the building is weak to) and to two counters at `$844A` and
+  `$849E`, which look like bosses and have not been followed.
+- A shot stops at the first square of ground it breaks at Weapon 0 and 1, the second at 2 and the
+  third at 3 (`$8FB8`, counted down at `$910D`). Seen: 1, 1, 2, 3.
+
+  The game has a slip here. When his second shot hits an enemy, `$AE4F` ends "shot 2", and the
+  routine at `$9111` takes that for an offset: it stores `$FF` at `$68`, the first shot's count
+  of squares left, where it meant `$69`, the second shot's place on the screen. So the second
+  shot is not stopped by the enemy, and a first shot in the air at that moment breaks every
+  square it meets. The test counts those apart (6 to 15 squares in a minute of play).
+
+**Speed** (`$9D`) sets his top walking speed, both across and up and down (`$976A`, table at
+`$9827`). In pixels a frame, in 256ths: `0.D0`, `1.00`, `1.20`, `1.50`, `1.80`, `1.B0`, `1.E0`,
+`2.10`. Tested: those speeds, and 13, 16, 18, 21, 24, 27, 30 and 33 pixels in 16 frames. Speed 7
+is a little over two and a half times Speed 0.
+
+**Jump** (`$9E`). A square of the map has a cover in its low three bits, and cover 3 is ground he
+can jump: in Ray Jack's stage, the rock. Pushing against it counts `$7B` down each frame, and at
+zero he jumps one square that way (`$9B42`, `$9BB2`). Jump sets how long the count is (`$9BF5`):
+64, 55, 45, 37, 30, 23, 15 and 9 frames for Jump 0 to 7. Tested: exactly those. The count starts
+over whenever he walks without pushing. Covers 1, 2 and 5 stop him and cannot be jumped (`$8EDE`).
+What cover 3 looks like in the other three stages has not been looked at.
 
 ## The instruction pages
 
@@ -188,10 +229,14 @@ What each line on the HOW TO PLAY pages rests on. Nothing goes on a page without
 | 1 | Life Down: life -1, at 0 you die | `items.lua`: 5 became 4, and at 1 the hero died. |
 | 1 | Jump and Speed: +1, up to 7 | `items.lua`: 0 became 1, 6 became 7, 7 stayed 7. |
 | 1 | Weapon and Shield: +1, up to 3 | `items.lua`: 0 became 1, 2 became 3, 3 stayed 3. |
-| 2 | Hidden Cave: find special items in here | The manual's wording. Counted: every cave holds stat items, Life Ups and element B. `items.lua`: taking the entrance put Ray Jack in his cave. |
-| 2 | Sphere: it reveals something hidden | `rayjack_q.lua`: it raised every hidden stone in his maze. `toby_d.lua`: it brought up the land with element D. |
-| 3 | Every hero's stage has one of each element, 16 in all | Counted, with the cave and, for Toby's D, the land the sphere brings up. |
-| 3 | A spell needs its element from all four heroes | `spell_party.lua`: with every hero holding every element the spell was cast. With Barusa short of element A, it was not. |
+| 2 (draft) | Weapon: shots hit harder; with 1 or more, fire 2 at once | `stats.lua`: a shot did 1, 2, 3 and 4 to an enemy at Weapon 0 to 3, and he had 1, 2, 2 and 2 shots in the air. |
+| 2 (draft) | Shield: a hit takes 4 life; each Shield takes 1 off that | `stats.lua`: one hit took 4, 3, 2 and 1 at Shield 0 to 3. |
+| 2 (draft) | Speed: you walk faster | `stats.lua`: 13 pixels in 16 frames at Speed 0, up to 33 at Speed 7. |
+| 2 (draft) | Jump: push against high ground to jump onto it; more Jump, a shorter wait | `stats.lua`: he jumped after 64 frames of pushing at Jump 0, down to 9 at Jump 7. "High ground" is from pictures of Ray Jack's stage only. |
+| 3 | Hidden Cave: find special items in here | The manual's wording. Counted: every cave holds stat items, Life Ups and element B. `items.lua`: taking the entrance put Ray Jack in his cave. |
+| 3 | Sphere: it reveals something hidden | `rayjack_q.lua`: it raised every hidden stone in his maze. `toby_d.lua`: it brought up the land with element D. |
+| 4 | Every hero's stage has one of each element, 16 in all | Counted, with the cave and, for Toby's D, the land the sphere brings up. |
+| 4 | A spell needs its element from all four heroes | `spell_party.lua`: with every hero holding every element the spell was cast. With Barusa short of element A, it was not. |
 
 Chris asked on 2026-12-07 for the cave and the sphere to keep their mystery: the cave says what
 the manual says, the sphere says only that it reveals something hidden, and the pages do not say
@@ -199,9 +244,9 @@ where either is. They also do not say that shooting uncovers hidden items, which
 out at once (`cover.lua` shows it all the same: Ray Jack's sphere stayed covered, and could not
 be taken, until it was shot).
 
-What the stats do in play is not on the pages, because it has not been read or tested: how much
-a Shield point saves, what a Weapon point changes, how far a Jump point carries. The pages only
-say that the number goes up and where it stops.
+Page 2, on what the stats do, is a draft Chris asked to see on 2026-12-07. Whether it stays, and
+how exact it should be, is his to decide. It leaves out that a shot breaks more ground at Weapon 2
+and 3.
 
 ## Items available (`tools/items.py`)
 
