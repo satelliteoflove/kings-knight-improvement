@@ -16,8 +16,8 @@ depends on.
 | Vectors | NMI `$BEB3`, reset `$8E52`, IRQ `$0000` |
 
 Free space is tight. The only real gap is 159 bytes at `$FF5B-$FFF9`. The runs at `$FED5` (`$FF`)
-and `$DBE2` look empty but are map and placement data. The patch uses all but 27 bytes of the gap,
-plus 20 bytes freed at `$8854`.
+and `$DBE2` look empty but are map and placement data. The patch uses all of the gap, plus 20 bytes
+freed at `$8854`, and fits with nothing to spare.
 
 ## Heroes and elements
 

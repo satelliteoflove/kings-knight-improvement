@@ -24,6 +24,8 @@ a replay starts that hero over from nothing, so going back could leave them weak
 - The hero screen has a few hints:
   - `ALL NEED A B C D`: every hero needs all four elements.
   - `B IS IN THE CAVE`: each hero's element B is in the hidden cave in their stage.
+  - `TOBY'S D VIA ORB IN ARROWS`: Toby's element D only shows up after he takes the round item
+    (the "?" in the manual) that sits among some Life Down arrows in his stage.
   - `A REPLAY START GO`: A picks heroes to replay, and Start goes.
 - A dead hero can now be replayed even if all four are dead. The original sent you back to the
   title screen.
@@ -79,9 +81,9 @@ The patched ROM should come out like this:
 | | |
 |---|---|
 | Size | 65,552 bytes |
-| CRC32 | `4341f912` |
-| MD5 | `ff23f57662c8ae7c48aaf6248bcf24a8` |
-| SHA-1 | `f869e9e428ab463f5ddc081f6d7ee157f1b57829` |
+| CRC32 | `ee0fa9cc` |
+| MD5 | `f69e9e13b964afeb6574a052cc1dfe1c` |
+| SHA-1 | `d473ab14f511c8f36957813c5c55db9b0f2296bd` |
 
 ## How this was made
 
