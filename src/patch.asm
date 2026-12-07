@@ -613,6 +613,7 @@ menu:
     sta.b !pad_lock             ; or a Reset at the wrong moment leaves only Start and Select
     lda.w !menu_layout
     jsr draw_text
+    jsr draw_badge
     lda.b #$00                  ; the tan font, in place of background tiles $00-$7F. Whatever
     sta.w !MMC3_SELECT          ; screen comes next sets all the graphics again.
     lda.b #!PAGE_TITLE
@@ -739,6 +740,63 @@ menu:
 .first:   db 0, 1, 3
 .top:     db 14*8-1, 15*8-1, 16*8-1
 .left:    db 9*8, 9*8, 12*8
+
+; ---------------------------------------------------------------------------------------------
+; The badge: a crown to the right of the menu with the number of games won under it. Nothing is
+; shown until the game has been beaten once. tools/build.py draws the crown (tiles $40-$43 of the
+; title's page) and a second set of digits half a tile to the right ($44-$57, two tiles each), so
+; that a single digit sits under the middle of the crown.
+
+!BADGE_COL = 26
+!BADGE_ROW = 14
+
+draw_badge:
+    lda.w !wins
+    beq .none
+    ldx.b #!BADGE_COL
+    ldy.b #!BADGE_ROW
+    jsr !ppu_address
+    lda.b #$40
+    sta.w !PPUDATA
+    lda.b #$41
+    sta.w !PPUDATA
+    ldx.b #!BADGE_COL
+    ldy.b #!BADGE_ROW+1
+    jsr !ppu_address
+    lda.b #$42
+    sta.w !PPUDATA
+    lda.b #$43
+    sta.w !PPUDATA
+    ldx.b #!BADGE_COL
+    ldy.b #!BADGE_ROW+2
+    jsr !ppu_address
+    lda.w !wins
+    cmp.b #10
+    bcs .two
+    asl a                       ; one digit: its pair of half-shifted tiles
+    adc.b #$44
+    sta.w !PPUDATA
+    adc.b #$01
+    sta.w !PPUDATA
+.none:
+    rts
+.two:
+    ldx.b #$FF                  ; tens in X, ones in A
+    sec
+-   inx
+    sbc.b #10
+    bcs -
+    adc.b #10
+    pha
+    txa
+    clc
+    adc.b #$12                  ; the tan digits
+    sta.w !PPUDATA
+    pla
+    clc
+    adc.b #$12
+    sta.w !PPUDATA
+    rts
 
 ; ---------------------------------------------------------------------------------------------
 ; The instruction pages, from HOW TO PLAY. A or Right goes on, B or Left goes back, and Start, or

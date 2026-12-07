@@ -16,6 +16,26 @@ NEW_PRG = 0x8000                    # bytes of new PRG, as four 8 KB banks
 NEW_CHR = 0x8000                    # and of new CHR, likewise
 
 
+CROWN = """
+................
+.......oo.......
+.oo...oooo...oo.
+.oo...oooo...oo.
+..o....oo....o..
+..oo...oo...oo..
+..ooo.oooo.ooo..
+..oooooooooooo..
+..oooooooooooo..
+..oo#oo##oo#oo..
+..oooooooooooo..
+................
+..oooooooooooo..
+..oooooooooooo..
+................
+................
+""".split()
+
+
 def new_chr(chr_rom):
     """The new CHR banks. The first 2 KB is the title screen's font: the game's own, tiles $72-$99
     of the bank the title uses, at $12-$39 and in color 2 where the original is color 3. A tile is
@@ -28,6 +48,22 @@ def new_chr(chr_rom):
             sys.exit(f"font tile {tile:02X} is not all in color 3")
         to = (tile - 0x60) * 16
         out[to + 8:to + 16] = src[8:]
+    # The badge for games won: a crown, tiles $40-$43, in the tan with the title's red for its
+    # jewels (color 3). Then each digit again at $44-$57, as a pair of tiles with the digit half
+    # a tile to the right, so that one digit can sit in the middle under the crown.
+    for n, (dx, dy) in enumerate([(0, 0), (8, 0), (0, 8), (8, 8)]):
+        low, high = bytearray(8), bytearray(8)
+        for y in range(8):
+            for x in range(8):
+                c = {".": 0, "o": 2, "#": 3}[CROWN[dy + y][dx + x]]
+                low[y] |= (c & 1) << (7 - x)
+                high[y] |= (c >> 1) << (7 - x)
+        out[(0x40 + n) * 16:(0x41 + n) * 16] = low + high
+    for d in range(10):
+        plane = out[(0x12 + d) * 16 + 8:(0x12 + d) * 16 + 16]
+        left = 0x44 + 2 * d
+        out[left * 16 + 8:left * 16 + 16] = bytes(row >> 4 for row in plane)
+        out[left * 16 + 24:left * 16 + 32] = bytes((row << 4) & 0xFF for row in plane)
     # The next 2 KB is for the instruction pages: the item pictures, tiles $00-$33 of the first
     # stage's bank, at $04-$37, and the font's digits and A to D where they always are.
     page = 0x800
