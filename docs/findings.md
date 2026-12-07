@@ -141,10 +141,37 @@ by the item's number less 1. The numbers are the ones `tools/items.py` uses.
 | 5 Speed | `$9CEA` | `$9D` goes up by 1, to 7 at most. |
 | 6 Jump | `$9CF5` | `$9E` goes up by 1, to 7 at most. |
 | 7 | `$9C39` | Nothing: the handler is a bare RTS. |
-| 8 "?" | `$9D10` | Sets `$D6` to `$28` in every stage. In Ray Jack's stage it also sets `$D4`. In Toby's it removes itself from the map and sets `$D4`, which leads to the land strip and element D (`$81F0-$8267`). In Kaliva's and Barusa's stages and in stage 5 only `$D6` is set. **What `$D6` does, and what `$D4` does for Ray Jack, are not worked out yet.** |
+| 8 Sphere | `$9D10` | See below. |
 | 9 Cave | `$9D29` | Removes itself and sets `$5E`, which sends the hero into the cave (`$8C27`). In stage 5 it only works once `$DD` is set. |
 | 10-13 Elements A-D | `$9CF9` | Sets the element's bit in `$9F`. |
-| 14-19 | `$9D9D`, `$9D41`, `$9D45`, `$9D54`, `$9D58`, `$9D69` | Not worked out yet. They set `$95-$98`; these are probably stage 5's arrows. |
+
+A square's value in the map holds the item's number in its top five bits and its cover in the low
+three. An item can only be taken when the cover is 0 or 4 (`$9C4E-$9C56`). Numbers 15 to 22 are not
+items and are skipped. Numbers 23 to 27 use handlers 15 to 19 (`$9D41`, `$9D45`, `$9D54`, `$9D58`,
+`$9D69`), which set `$95-$98`; these are probably stage 5's arrows and are not worked out yet.
+
+### The sphere (the manual's "?")
+
+The item is a sphere with a curved line through it. The manual shows it with "?" where the other
+items have a description. There are two in the game: one in Ray Jack's stage (row 104, column 2)
+and one in Toby's (row 117, column 8). `tools/items.py` finds none in Kaliva's or Barusa's stage,
+in stage 5 or in any cave.
+
+Taking it sets `$D6` to `$28`. While `$D6` counts down, `$8112` swaps the background palette
+between the stage's own and palette 7 every four frames, so the screen flashes for 40 frames. A
+spell being cast sets the same timer (`$82DF`). The flash has not been looked at in a screenshot.
+
+In Ray Jack's stage it also sets `$D4`, and nothing in his stage clears it. From then on, once the
+flash is over, `$8147` goes through the on-screen map and raises every hidden stone: a square of
+`$98` becomes `$A2` and then `$02`. Without it a hidden stone only rises when Ray Jack is close.
+
+Tested on the original ROM (`tools/scenarios/rayjack_q.lua`): two rides through the stage, one
+taking the sphere and one not. At map row `$75` the ride without it had 38 hidden stones on screen
+and none raised. The ride with it, having taken the sphere two rows earlier, had none hidden and
+38 raised, and it stayed that way to the end of the maze at row `$7D`.
+
+In Toby's stage it removes itself and sets `$D4`, which leads to the land strip with five Life Ups
+and element D (`$81F0-$8267`; tested earlier with `tools/scenarios/toby_d.lua`).
 
 What the stats do in play (how much a Shield point saves, how far a Jump point goes) is also still
 to be read.
