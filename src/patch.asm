@@ -532,9 +532,8 @@ pushtable
     %icon(16, 2, 17)
     %icon(18, 2, 18)
     %icon(20, 2, 19)
-    %line(14, 6) : db "ARROWS"
-    %line(16, 6) : db "CHANGE THE FORMATION,"
-    %line(18, 6) : db "AND SO THE LEADER."
+    %line(16, 6) : db "ARROWS CHANGE THE PARTY"
+    %line(18, 6) : db "FORMATION."
     db $00
 ; The spells' powers are in the manual's words.
 .page5:
@@ -552,8 +551,8 @@ pushtable
     %line(16, 6) : db "RAY JACK"
     %line(18, 6) : db "CHANGE INTO A WINGED"
     %line(20, 6) : db "HORSE."
-    %line(24, 2) : db "EACH SPELL WORKS ONCE, IN"
-    %line(26, 2) : db "ONE PART OF THE STAGE."
+    %line(24, 2) : db "EACH SPELL WORKS ONCE, SO"
+    %line(26, 2) : db "USE JUDICIOUSLY."
     db $00
 pulltable
 

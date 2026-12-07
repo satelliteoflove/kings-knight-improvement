@@ -78,6 +78,21 @@ Tested since, in the same script's first run, which goes on through the whole st
 - Spells 2, 3 and 4 were cast in their windows with Toby, Barusa and Ray Jack leading. In the
   pictures (`build/spell/`) spell 3 shows a dragon and spell 4 a winged horse.
 
+### Kaliva's spell, watched
+
+Tested on the original ROM (`tools/scenarios/kaliva_spell.lua`, pictures in `build/kaliva/`).
+Her window is the stretch where the party crosses brick islands in a dark red liquid with pink
+flecks (background palette 3 is `0F 35 07 05`; Toby's water is blue). Green creatures rise out of
+the liquid and fire blue rings. The window lasted 1,305 frames standing still, and up to eight of
+the creatures (enemy type `$1E` in the slots at `$067F`) were alive at a time.
+
+Casting clears every live enemy slot at once (`$82F9`), the screen flashes, and the four heroes
+turn into fireballs for 80 frames (`$93` = `$50`). The same creatures were back 80 frames after
+the cast. Nothing else reads spell 1 afterwards: the other reads of `$DA` test for 2, 3 or 4. A
+second B in the same window, with the creatures back, did nothing. So the spell is a one-time
+clearing of the screen in that stretch, and the liquid's color looks more like lava than water.
+The booklet calls it water; the game never names it.
+
 What each spell does, from the code at `$82F2`: spell 1 kills every enemy on the screen at the
 moment it is cast; spell 2 runs the routine the sphere uses in Ray Jack's stage (`$8151`); spells
 3 and 4 change the party's picture, and `$A145` lets nothing hurt it while `$DA` is 3 or more.
@@ -277,10 +292,12 @@ What each line on the HOW TO PLAY pages rests on. Nothing goes on a page without
 | 3 | A spell needs its element from all four heroes, and all four heroes alive | `spell_party.lua`: with every hero alive and holding every element the spell was cast. With Barusa short of element A, it was not. With Toby dead, it was not. |
 | 4 | In the last stage the heroes fight as a team; the one in front is the leader | `arrows.lua` and its pictures: the first hero in the party list is the one at the top of the diamond. |
 | 4 | Press B to cast the leader's spell | `spell_party.lua`: in Kaliva's window B did nothing with Toby leading and cast with Kaliva leading. |
-| 4 | Arrows change the formation, and so the leader | `arrows.lua`: each of the four arrows turned the party and put a different hero in front. The pictures are the stage's own tiles. |
+| 4 | Arrows change the party formation | `arrows.lua`: each of the four arrows turned the party and put a different hero in front. The pictures are the stage's own tiles. |
 | 5 | Kaliva and element A, Toby and B, Barusa and C, Ray Jack and D | `spell_party.lua`: each of the four spells was cast with that hero leading. The element each needs is from the table at `$9D0B`; only A was tested by taking one away. |
-| 5 | What each spell does | The manual's words. Seen: a dragon for Barusa's and a winged horse for Ray Jack's. Kaliva's and Toby's are read from the code, not watched. |
-| 5 | Each spell works once, in one part of the stage | `spell_party.lua`: B did nothing before Kaliva's window and nothing after it. |
+| 5 | What each spell does | The manual's words. Seen: a dragon for Barusa's and a winged horse for Ray Jack's. `kaliva_spell.lua`: Kaliva's destroyed every enemy on screen in her stretch. Toby's is read from the code, not watched. |
+| 5 | Each spell works once, so use judiciously | The manual: "The spells must be used wisely as they can be used only once." `kaliva_spell.lua`: a second B in the same window did nothing. `spell_party.lua`: B did nothing before Kaliva's window and nothing after it. |
+
+Chris set the wording of the arrows line on page 4 and the last line on page 5 on 2026-12-07.
 
 Chris asked on 2026-12-07 for the cave and the sphere to keep their mystery: the cave says what
 the manual says, the sphere says only that it reveals something hidden, and the pages do not say
