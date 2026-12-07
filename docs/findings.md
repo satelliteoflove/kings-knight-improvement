@@ -105,6 +105,25 @@ is the game's own code.
 The booklet says you risk losing a hero's items "if you do not successfully complete the stage".
 In fact they are replaced even if you do.
 
+## When the hero records change
+
+Worked out from the code, for the battery save. Not yet run in an emulator.
+
+- A hero's record is written in one place only: `$9542`, called from `$88E3`, when that hero's own
+  stage ends. That happens on a clear (`$8BFC`) and on a death in the stage or in one of its caves
+  (`$8C76`, `$8C84`). Both paths need the stage number `$A0` to be under 4.
+- Stage 5 never writes a record. Its game over (`$8C8B`) and the ending (`$8CCC` on) both go to
+  the title at `$8000` with the records as they were when the party formed.
+- A new game does not clear the records. It only sets the play flags `$5F-$62`, and each hero's
+  record is replaced when that hero's stage ends. A Reset partway through a new game therefore
+  leaves a mix of new and old heroes.
+- The Continue Mode lock `$0520` is set to 1 only on a cold start (`$8E9B`) and cleared only as the
+  party forms (`$8969`). Nothing locks it again: not a new game, not the ending.
+- The attract demo writes over the records (`$8056`, `$805B`). Before it does, `$80D4` copies all
+  28 bytes to `$0606` and sets `$DE`. `$80E6` copies them back, and is called when a new game
+  starts (`$86CC`) and when the hero screen opens (`$87BB`). So while `$DE` is set, `$05EA` holds
+  the demo's heroes and `$0606` holds the real ones.
+
 ## Items available (`tools/items.py`)
 
 Counted from the ROM, by position, not by playing. Items come from the placement tables and from
