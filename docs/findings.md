@@ -188,13 +188,16 @@ What each line on the HOW TO PLAY pages rests on. Nothing goes on a page without
 | 1 | Life Down: life -1, at 0 you die | `items.lua`: 5 became 4, and at 1 the hero died. |
 | 1 | Jump and Speed: +1, up to 7 | `items.lua`: 0 became 1, 6 became 7, 7 stayed 7. |
 | 1 | Weapon and Shield: +1, up to 3 | `items.lua`: 0 became 1, 2 became 3, 3 stayed 3. |
-| 2 | Hidden Cave: every hero's stage has one | Counted: one cave entrance in each of the four stages. `items.lua`: taking it put Ray Jack in his cave. |
-| 2 | Element B is in it | Counted: each of the four caves holds element B, and no stage has one outside its cave. |
-| 2 | Sphere: Ray Jack and Toby each have one | Counted: one in each of their stages and none anywhere else. |
-| 2 | It reveals something hidden | `rayjack_q.lua`: it raised every hidden stone in his maze. `toby_d.lua`: it brought up the land with element D. |
-| 2 | Some items are hidden; shooting uncovers them | `cover.lua`: Ray Jack's sphere sat on the map with cover 3. Without firing it stayed covered and was not taken. With firing its cover went to 0 and it was taken. |
+| 2 | Hidden Cave: find special items in here | The manual's wording. Counted: every cave holds stat items, Life Ups and element B. `items.lua`: taking the entrance put Ray Jack in his cave. |
+| 2 | Sphere: it reveals something hidden | `rayjack_q.lua`: it raised every hidden stone in his maze. `toby_d.lua`: it brought up the land with element D. |
 | 3 | Every hero's stage has one of each element, 16 in all | Counted, with the cave and, for Toby's D, the land the sphere brings up. |
 | 3 | A spell needs its element from all four heroes | `spell_party.lua`: with every hero holding every element the spell was cast. With Barusa short of element A, it was not. |
+
+Chris asked on 2026-12-07 for the cave and the sphere to keep their mystery: the cave says what
+the manual says, the sphere says only that it reveals something hidden, and the pages do not say
+where either is. They also do not say that shooting uncovers hidden items, which a player finds
+out at once (`cover.lua` shows it all the same: Ray Jack's sphere stayed covered, and could not
+be taken, until it was shot).
 
 What the stats do in play is not on the pages, because it has not been read or tested: how much
 a Shield point saves, what a Weapon point changes, how far a Jump point carries. The pages only

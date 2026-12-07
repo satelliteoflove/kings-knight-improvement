@@ -497,15 +497,12 @@ pushtable
     %line(2, 8)  : db "HOW TO PLAY  2/3"
     %icon(4, 2, 9)
     %line(4, 6)  : db "HIDDEN CAVE"
-    %line(6, 6)  : db "EVERY HERO'S STAGE HAS"
-    %line(8, 6)  : db "ONE. ELEMENT B IS IN IT."
+    %line(6, 6)  : db "FIND SPECIAL ITEMS"      ; the manual's own words
+    %line(8, 6)  : db "IN HERE."
     %icon(12, 2, 8)
     %line(12, 6) : db "SPHERE"
-    %line(14, 6) : db "RAY JACK AND TOBY EACH"
-    %line(16, 6) : db "HAVE ONE. IT REVEALS"
-    %line(18, 6) : db "SOMETHING HIDDEN."
-    %line(22, 2) : db "SOME ITEMS ARE HIDDEN."
-    %line(24, 2) : db "SHOOTING UNCOVERS THEM."
+    %line(14, 6) : db "IT REVEALS SOMETHING"
+    %line(16, 6) : db "HIDDEN."
     db $00
 .page3:
     %line(2, 8)  : db "HOW TO PLAY  3/3"
