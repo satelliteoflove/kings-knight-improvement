@@ -49,11 +49,24 @@ value worked out from the scroll in `$8329`):
 Pressing B casts only if all of these hold, and otherwise the routine returns with no sound or
 message:
 
-- the party count `$8D` is 4, so all four heroes are alive;
+- the party count `$8D` is 4, so all four heroes were alive as stage 5 began;
 - no spell is active (`$DA` is 0);
 - the scroll is inside a window (`$D8` set);
 - the leader `$89` is the hero the window wants (`$836B`);
 - **all four** heroes' element bytes have that spell's bit.
+
+### A dead hero rules out every spell
+
+`$8D` is only written in three places: cleared and then counted up, one for each hero not marked
+dead, as the party forms (`$896C`, `$89CB`), and set to 4 by the attract demo (`$8078`). The other
+references are reads, or data bytes that only look like writes. Nothing lowers it during stage 5,
+and the death routine at `$9667` only sets the dead flag. The original goes on into stage 5 with
+one to three heroes alive (`$8C18` calls `$8964` directly, and `$8983` only goes to the title when
+nobody is alive), so a party that enters with a hero dead has no spells for the whole stage.
+
+Tested on the original ROM (`tools/scenarios/spell_party.lua`): every hero given all four
+elements, Kaliva swapped to the front of the party list at her window, B pressed. With all four
+alive the spell was cast (`$DA` became 1). With Toby dead, nothing happened.
 
 ## Stage 5 party (`$8964-$89FC`)
 
@@ -121,7 +134,6 @@ weapon and 11 life-ups instead of 3.
 - Can each spell window be passed without its spell, and what happens if not? A ride through
   stage 5 with deaths switched off (`tools/scenarios/stage5_survey.lua`, 9,000 frames, as far as
   the third window) cannot answer this: it needs a run where the party can die.
-- Does a hero dying during stage 5 lower `$8D` and so rule out every later spell?
 
 ## The patch (`src/patch.asm`, built by `tools/build.py`)
 
