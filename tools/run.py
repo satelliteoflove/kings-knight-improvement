@@ -61,8 +61,17 @@ function shot(name)
   local f = assert(io.open(OUT .. "/" .. name .. ".png", "wb"))
   f:write(emu.takeScreenshot()); f:close()
 end
+-- Run fn when the original program reaches pc. On the patched ROM the new code shares
+-- $8000-$9FFF with the original's first bank, so the hook only counts when the address is
+-- mapped to the original program (the last 32K of the PRG ROM).
+local PRG_SIZE = emu.getMemorySize(emu.memType.nesPrgRom)
 function at(pc, fn)
-  emu.addMemoryCallback(guard(fn), emu.callbackType.exec, pc, pc, emu.cpuType.nes, MEM)
+  local g = guard(fn)
+  emu.addMemoryCallback(function(...)
+    local a = emu.convertAddress(pc, MEM, emu.cpuType.nes)
+    if a and a.address and a.address < PRG_SIZE - 0x8000 then return end
+    return g(...)
+  end, emu.callbackType.exec, pc, pc, emu.cpuType.nes, MEM)
 end
 function jump(pc)
   local s = emu.getState(); s["cpu.pc"] = pc; emu.setState(s)
