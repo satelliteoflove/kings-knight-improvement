@@ -3,3 +3,4 @@
 *.srm
 build/
 __pycache__/
+*.pdf

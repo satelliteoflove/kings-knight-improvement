@@ -7,10 +7,11 @@ ABOUT
 -----
 
 King's Knight's last stage has four spells. Each one needs an element from
-every hero's stage, so there are 16 elements to find in all, and a spell
-also only works while all four heroes are alive. Nothing in the game tells
-you any of this. If something's missing, you find out in the last stage when
-a spell doesn't work, with no hint as to why.
+every hero's stage, so there are 16 elements to find in all, and a spell also
+only works while all four heroes are alive. That's a tall order, and nothing
+in the game tells you any of this. If something's missing, and it probably is,
+you find out in the last stage when a spell doesn't work (probably dying to the
+scrolling screen, stuck at the solid wall), with no hint as to why.
 
 The game does have a way to go back and replay a hero's stage, but it's only
 described in the manual (Reset, then Select at the title screen), and a
@@ -20,7 +21,9 @@ weaker than before.
 This patch makes the buildup to the final stage less frustrating without
 changing how the stages play. It tells you when you're about to go into the
 last stage without what you need, and makes it a lot less painful to go back
-and get it.
+and get it. Plus, if you replay a hero's stage, they build on their prior
+progress instead of losing it. The intention of this patch is to make the game
+more fair while changing as little as possible.
 
 
 WHAT THE PATCH CHANGES
