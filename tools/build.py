@@ -13,15 +13,32 @@ ROM = glob.glob(os.path.join(ROOT, "*.nes"))[0]
 OUT = os.path.join(ROOT, "build", "kings-knight-improved.nes")
 BPS = os.path.join(ROOT, "build", "kings-knight-improved.bps")
 NEW_PRG = 0x8000                    # bytes of new PRG, as four 8 KB banks
+NEW_CHR = 0x8000                    # and of new CHR, likewise
+
+
+def new_chr(chr_rom):
+    """The new CHR banks. The first 2 KB is the title screen's font: the game's own, tiles $72-$99
+    of the bank the title uses, at $12-$39 and in color 2 where the original is color 3. A tile is
+    two 8-byte bit planes, and color 2 is the second plane alone."""
+    out = bytearray(NEW_CHR)
+    font = 3 * 0x2000
+    for tile in range(0x72, 0x9A):
+        src = chr_rom[font + tile * 16:font + tile * 16 + 16]
+        if src[:8] != src[8:]:
+            sys.exit(f"font tile {tile:02X} is not all in color 3")
+        to = (tile - 0x60) * 16
+        out[to + 8:to + 16] = src[8:]
+    return bytes(out)
 
 
 def main():
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     work = OUT + ".tmp"                 # a failed build must not leave an unpatched ROM behind
     old = open(ROM, "rb").read()
-    # Four empty 8 KB PRG banks go in ahead of the original program. src/patch.asm explains why.
+    # Four empty 8 KB PRG banks go in ahead of the original program, and four new CHR banks after
+    # the original graphics. src/patch.asm explains why.
     with open(work, "wb") as f:
-        f.write(old[:16] + b"\xff" * NEW_PRG + old[16:])
+        f.write(old[:16] + b"\xff" * NEW_PRG + old[16:] + new_chr(old[16 + 0x8000:]))
     p = subprocess.run(["asar", "--no-title-check", "--fix-checksum=off", os.path.join(ROOT, "src", "patch.asm"), work],
                        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace")
     print(p.stdout, end="")
@@ -32,10 +49,10 @@ def main():
         sys.exit("assembly failed")
     os.replace(work, OUT)
     new = open(OUT, "rb").read()
-    if len(new) != len(old) + NEW_PRG:
+    if len(new) != len(old) + NEW_PRG + NEW_CHR:
         sys.exit(f"unexpected size: {len(new)}")
-    if new[16 + NEW_PRG + 0x8000:] != old[16 + 0x8000:]:
-        sys.exit("the graphics have changed")
+    if new[16 + NEW_PRG + 0x8000:16 + NEW_PRG + 0x10000] != old[16 + 0x8000:]:
+        sys.exit("the original graphics have changed")
     patch = mkbps.create(old, new)
     if mkbps.apply(old, patch) != new:              # apply() also checks all three checksums
         sys.exit("the BPS patch does not reproduce the build")

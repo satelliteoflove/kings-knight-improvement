@@ -1,5 +1,7 @@
 -- A fingerprint of work RAM for every frame, to compare the patched ROM with the original.
--- Left out: the stack page, and the flags in $5F-$62, which the patch sets to 2 on a new game.
+-- Left out: the stack page (where the patch also keeps its own variables), the flags in $5F-$62,
+-- which the patch sets to 2 on a new game, and the sprite at $0320 that the title menu uses for
+-- its cursor.
 -- Plays the title, the attract demo, then a new game with a fixed stream of buttons.
 
 local BUTTONS = {"up", "down", "left", "right", "a", "b"}
@@ -7,7 +9,8 @@ local BUTTONS = {"up", "down", "left", "right", "a", "b"}
 local function fingerprint()
   local h = 5381
   for a = 0, 0x7FF do
-    if not (a >= 0x100 and a <= 0x1FF) and not (a >= 0x5F and a <= 0x62) then
+    if not (a >= 0x100 and a <= 0x1FF) and not (a >= 0x5F and a <= 0x62)
+       and not (a >= 0x320 and a <= 0x323) then
       h = (h * 33 + peek(a)) & 0xFFFFFFFF
     end
   end

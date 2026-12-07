@@ -55,7 +55,18 @@ local function pick(n)
   press("a")
 end
 
-local function new_game() loaded = nil; press("start") end
+-- Start a new game from the title. Once heroes are saved, CONTINUE is on top of the menu
+-- ($0160 is 0) and NEW GAME asks before erasing them.
+local function new_game()
+  loaded = nil
+  wait(40)
+  if peek(0x0160) == 0 then
+    press("down"); press("start"); wait(90)
+    press("down"); press("start")
+  else
+    press("start")
+  end
+end
 
 function scenario()
   at(0xB1E9, function() loaded = peek(0xA0) end)

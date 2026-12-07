@@ -17,15 +17,22 @@ A scenario is Lua that defines scenario(), which runs as a coroutine, one step p
     fail(msg)            end the run with an error
 
 Everything the scenario prints goes to stdout.
+
+Mesen keeps a ROM's battery save in a file named after the ROM, and would carry it from one run to
+the next. So each run uses its own copy of the ROM under a one-off name, and its save file is
+deleted afterwards: every run starts with an empty cartridge. To test what survives power-off, give
+two runs the same --save NAME; that save is kept until a run is given --forget as well.
 """
 import argparse
 import glob
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SAVES = os.path.expanduser("~/.config/Mesen2/Saves")
 
 PRELUDE = r'''
 OUT = "@OUT@"
@@ -79,7 +86,14 @@ def main():
     ap.add_argument("--rom", default=glob.glob(os.path.join(ROOT, "*.nes"))[0])
     ap.add_argument("--out", default=os.path.join(ROOT, "build", "shots"))
     ap.add_argument("--timeout", type=int, default=300)
+    ap.add_argument("--save", metavar="NAME", help="keep the battery save under this name, for a later run")
+    ap.add_argument("--forget", action="store_true", help="with --save: delete that save after this run")
     a = ap.parse_args()
+    name = "kktest-" + (a.save or f"run{os.getpid()}")
+    work = tempfile.mkdtemp()
+    rom = os.path.join(work, name + ".nes")
+    shutil.copyfile(a.rom, rom)
+    save = os.path.join(SAVES, name + ".sav")
     out = os.path.abspath(a.out)
     os.makedirs(out, exist_ok=True)
     with open(a.scenario) as f:
@@ -89,11 +103,14 @@ def main():
     try:
         p = subprocess.run(["mesen2", "--testRunner", "--doNotSaveSettings", "--nes.port1.type=NesController",
                             f"--timeout={a.timeout}",
-                            os.path.abspath(a.rom), f.name],
+                            rom, f.name],
                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
                            timeout=a.timeout + 30)
     finally:
         os.unlink(f.name)
+        shutil.rmtree(work)
+        if (not a.save or a.forget) and os.path.exists(save):
+            os.remove(save)
     for line in p.stdout.splitlines():
         if "Uninitialized memory read" not in line:
             print(line)
