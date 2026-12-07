@@ -225,18 +225,16 @@ What each line on the HOW TO PLAY pages rests on. Nothing goes on a page without
 | Page | Line | Rests on |
 |---|---|---|
 | 1 | Each picture and its name | The pictures are the game's own, tiles `$00-$33`, and item n is always drawn from tiles 4(n-1) to 4(n-1)+3 (`$B8D9`). The names are the manual's. |
-| 1 | Life Up: life +1, up to 12 | `items.lua`: 5 became 6, and 12 stayed 12. |
-| 1 | Life Down: life -1, at 0 you die | `items.lua`: 5 became 4, and at 1 the hero died. |
-| 1 | Jump and Speed: +1, up to 7 | `items.lua`: 0 became 1, 6 became 7, 7 stayed 7. |
-| 1 | Weapon and Shield: +1, up to 3 | `items.lua`: 0 became 1, 2 became 3, 3 stayed 3. |
-| 2 (draft) | Weapon: shots hit harder; with 1 or more, fire 2 at once | `stats.lua`: a shot did 1, 2, 3 and 4 to an enemy at Weapon 0 to 3, and he had 1, 2, 2 and 2 shots in the air. |
-| 2 (draft) | Shield: a hit takes 4 life; each Shield takes 1 off that | `stats.lua`: one hit took 4, 3, 2 and 1 at Shield 0 to 3. |
-| 2 (draft) | Speed: you walk faster | `stats.lua`: 13 pixels in 16 frames at Speed 0, up to 33 at Speed 7. |
-| 2 (draft) | Jump: push against high ground to jump onto it; more Jump, a shorter wait | `stats.lua`: he jumped after 64 frames of pushing at Jump 0, down to 9 at Jump 7. "High ground" is from pictures of Ray Jack's stage only. |
-| 3 | Hidden Cave: find special items in here | The manual's wording. Counted: every cave holds stat items, Life Ups and element B. `items.lua`: taking the entrance put Ray Jack in his cave. |
-| 3 | Sphere: it reveals something hidden | `rayjack_q.lua`: it raised every hidden stone in his maze. `toby_d.lua`: it brought up the land with element D. |
-| 4 | Every hero's stage has one of each element, 16 in all | Counted, with the cave and, for Toby's D, the land the sphere brings up. |
-| 4 | A spell needs its element from all four heroes | `spell_party.lua`: with every hero holding every element the spell was cast. With Barusa short of element A, it was not. |
+| 1 | Life Up: gives you more life | `items.lua`: 5 became 6, and 12 stayed 12. |
+| 1 | Life Down: takes life away | `items.lua`: 5 became 4, and at 1 the hero died. |
+| 1 | Jump: you jump faster | `stats.lua`: he jumped after 64 frames of pushing at Jump 0, down to 9 at Jump 7. |
+| 1 | Speed: you move faster | `stats.lua`: 13 pixels in 16 frames at Speed 0, up to 33 at Speed 7. |
+| 1 | Weapon: your shots are stronger | `stats.lua`: a shot did 1, 2, 3 and 4 to an enemy at Weapon 0 to 3. |
+| 1 | Shield: hits do less damage | `stats.lua`: one hit took 4, 3, 2 and 1 life at Shield 0 to 3. |
+| 2 | Hidden Cave: find special items in here | The manual's wording. Counted: every cave holds stat items, Life Ups and element B. `items.lua`: taking the entrance put Ray Jack in his cave. |
+| 2 | Sphere: it reveals something hidden | `rayjack_q.lua`: it raised every hidden stone in his maze. `toby_d.lua`: it brought up the land with element D. |
+| 3 | Every hero's stage has one of each element, 16 in all | Counted, with the cave and, for Toby's D, the land the sphere brings up. |
+| 3 | A spell needs its element from all four heroes | `spell_party.lua`: with every hero holding every element the spell was cast. With Barusa short of element A, it was not. |
 
 Chris asked on 2026-12-07 for the cave and the sphere to keep their mystery: the cave says what
 the manual says, the sphere says only that it reveals something hidden, and the pages do not say
@@ -244,9 +242,10 @@ where either is. They also do not say that shooting uncovers hidden items, which
 out at once (`cover.lua` shows it all the same: Ray Jack's sphere stayed covered, and could not
 be taken, until it was shot).
 
-Page 2, on what the stats do, is a draft Chris asked to see on 2026-12-07. Whether it stays, and
-how exact it should be, is his to decide. It leaves out that a shot breaks more ground at Weapon 2
-and 3.
+Chris looked at a draft page of the stats' exact mechanics on 2026-12-07 and found it too much. The
+item lines now say generally what an item does, as the manual does, and leave the numbers out:
+the most a stat can reach, what a hit takes, how many shots are in the air. Those are in "What
+the stats do" above for anyone who wants them.
 
 ## Items available (`tools/items.py`)
 

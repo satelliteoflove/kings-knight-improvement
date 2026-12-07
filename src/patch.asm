@@ -444,7 +444,7 @@ draw_text:                      ; A = which string
     rts
 
 strings:
-    dw .continue, .new, .erase, .hints, .frame, .page1, .stats, .page2, .page3
+    dw .continue, .new, .erase, .hints, .frame, .page1, .page2, .page3
 .hints:
     %line(1, 4)  : db "ALL NEED A B C D"
     %line(3, 4)  : db "B IS IN THE CAVE"
@@ -473,48 +473,28 @@ pushtable
 ; Every line here is backed by a test, named in docs/findings.md under "The instruction pages".
 ; Text goes on every other row: the font fills its tile, and lines on neighboring rows run together.
 .page1:
-    %line(2, 8)  : db "HOW TO PLAY  1/4"
+    %line(2, 8)  : db "HOW TO PLAY  1/3"
     %icon(4, 2, 1)
     %line(4, 6)  : db "LIFE UP"
-    %line(6, 6)  : db "LIFE +1, UP TO 12."
+    %line(6, 6)  : db "GIVES YOU MORE LIFE."
     %icon(8, 2, 2)
     %line(8, 6)  : db "LIFE DOWN"
-    %line(10, 6) : db "LIFE -1. AT 0 YOU DIE."
+    %line(10, 6) : db "TAKES LIFE AWAY."
     %icon(12, 2, 6)
     %line(12, 6) : db "JUMP"
-    %line(14, 6) : db "JUMP +1, UP TO 7."
+    %line(14, 6) : db "YOU JUMP FASTER."
     %icon(16, 2, 5)
     %line(16, 6) : db "SPEED"
-    %line(18, 6) : db "SPEED +1, UP TO 7."
+    %line(18, 6) : db "YOU MOVE FASTER."
     %icon(20, 2, 3)
     %line(20, 6) : db "WEAPON"
-    %line(22, 6) : db "WEAPON +1, UP TO 3."
+    %line(22, 6) : db "YOUR SHOTS ARE STRONGER."
     %icon(24, 2, 4)
     %line(24, 6) : db "SHIELD"
-    %line(26, 6) : db "SHIELD +1, UP TO 3."
-    db $00
-; A draft, for Chris to look at: what the four stats do. docs/findings.md, "What the stats do".
-.stats:
-    %line(2, 8)  : db "HOW TO PLAY  2/4"
-    %icon(4, 2, 3)
-    %line(4, 6)  : db "WEAPON"
-    %line(6, 6)  : db "SHOTS HIT HARDER. WITH 1"
-    %line(8, 6)  : db "OR MORE, FIRE 2 AT ONCE."
-    %icon(10, 2, 4)
-    %line(10, 6) : db "SHIELD"
-    %line(12, 6) : db "A HIT TAKES 4 LIFE. EACH"
-    %line(14, 6) : db "SHIELD TAKES 1 OFF THAT."
-    %icon(16, 2, 5)
-    %line(16, 6) : db "SPEED"
-    %line(18, 6) : db "YOU WALK FASTER."
-    %icon(20, 2, 6)
-    %line(20, 6) : db "JUMP"
-    %line(22, 6) : db "PUSH AGAINST HIGH GROUND"
-    %line(24, 6) : db "TO JUMP ONTO IT. MORE"
-    %line(26, 6) : db "JUMP: A SHORTER WAIT."
+    %line(26, 6) : db "HITS DO LESS DAMAGE."
     db $00
 .page2:
-    %line(2, 8)  : db "HOW TO PLAY  3/4"
+    %line(2, 8)  : db "HOW TO PLAY  2/3"
     %icon(4, 2, 9)
     %line(4, 6)  : db "HIDDEN CAVE"
     %line(6, 6)  : db "FIND SPECIAL ITEMS"      ; the manual's own words
@@ -525,7 +505,7 @@ pushtable
     %line(16, 6) : db "HIDDEN."
     db $00
 .page3:
-    %line(2, 8)  : db "HOW TO PLAY  4/4"
+    %line(2, 8)  : db "HOW TO PLAY  3/3"
     %icon(4, 2, 10)
     %line(4, 6)  : db "ELEMENT A"
     %icon(6, 2, 11)
@@ -729,7 +709,7 @@ menu:
 ; The instruction pages, from HOW TO PLAY. A or Right goes on, B or Left goes back, and Start, or
 ; A on the last page, returns to the title.
 
-!PAGES = 4
+!PAGES = 3
 
 howto:
     lda.b #$00
