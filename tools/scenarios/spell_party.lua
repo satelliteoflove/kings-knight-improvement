@@ -1,13 +1,14 @@
 -- Does a spell work in stage 5 with a hero dead? Meant for the original ROM.
 --
--- Two runs. In each, the first four stages are skipped and every hero is given all four
+-- Three runs. In each, the first four stages are skipped and every hero is given all four
 -- elements as the party forms for stage 5. The first run has all four heroes alive; the second
--- has Toby dead. Nobody can die in stage 5 ($9667 is skipped). At Kaliva's spell window (the
+-- has Toby dead; the third has all four alive but Barusa without element A. Nobody can die in stage 5 ($9667 is skipped). At Kaliva's spell window (the
 -- first one) Kaliva is made the leader by swapping him to the front of the party list ($89 on),
 -- and B is pressed. A spell taking effect sets $DA to the spell's number.
 
 local skip_stages = false
 local dead = nil                               -- hero to mark dead as stage 5 starts
+local short = nil                              -- hero to leave without element A
 
 local function make_leader(hero)
   for i = 0, 3 do
@@ -58,7 +59,7 @@ function scenario()
   at(0x8964, function()                        -- the party forms for stage 5
     for i = 0, 3 do
       poke(0x05EA + 7 * i, (i == dead) and 1 or 0)
-      poke(0x05EA + 7 * i + 6, 0x0F)
+      poke(0x05EA + 7 * i + 6, (i == short) and 0x0E or 0x0F)
     end
   end)
   at(0x9667, function() jump(0x967A) end)
@@ -69,6 +70,10 @@ function scenario()
   poke(0xA0, 0); poke(0x63, 0)                -- Reset keeps RAM; don't see the last run's stage 5
   dead = 3
   local three = run("toby-dead")
-  print(string.format("RESULT four alive: %s; Toby dead: %s",
-    four and "cast" or "not cast", three and "cast" or "not cast"))
+  reset()
+  poke(0xA0, 0); poke(0x63, 0)
+  dead = nil; short = 2                        -- all alive, but Barusa never found element A
+  local lacking = run("barusa-short-of-a")
+  print(string.format("RESULT four alive: %s; Toby dead: %s; Barusa without A: %s",
+    four and "cast" or "not cast", three and "cast" or "not cast", lacking and "cast" or "not cast"))
 end

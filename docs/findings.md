@@ -126,8 +126,8 @@ Worked out from the code, for the battery save. Not yet run in an emulator.
 
 ## What each item does (`$9C13-$9D6F`)
 
-For the instruction pages. Read from the code; none of it has been tested in an emulator yet, and
-nothing goes on an instruction page until it has been.
+For the instruction pages. Read from the code, and since tested: see "The instruction pages"
+below.
 
 Picking an item up jumps through a table, high bytes at `$9C94` and low bytes at `$9CA7`, indexed
 by the item's number less 1. The numbers are the ones `tools/items.py` uses.
@@ -175,6 +175,30 @@ and element D (`$81F0-$8267`; tested earlier with `tools/scenarios/toby_d.lua`).
 
 What the stats do in play (how much a Shield point saves, how far a Jump point goes) is also still
 to be read.
+
+## The instruction pages
+
+What each line on the HOW TO PLAY pages rests on. Nothing goes on a page without a test here.
+"Counted" means counted from the ROM's map and item data by `tools/items.py`, not seen in play.
+
+| Page | Line | Rests on |
+|---|---|---|
+| 1 | Each picture and its name | The pictures are the game's own, tiles `$00-$33`, and item n is always drawn from tiles 4(n-1) to 4(n-1)+3 (`$B8D9`). The names are the manual's. |
+| 1 | Life Up: life +1, up to 12 | `items.lua`: 5 became 6, and 12 stayed 12. |
+| 1 | Life Down: life -1, at 0 you die | `items.lua`: 5 became 4, and at 1 the hero died. |
+| 1 | Jump and Speed: +1, up to 7 | `items.lua`: 0 became 1, 6 became 7, 7 stayed 7. |
+| 1 | Weapon and Shield: +1, up to 3 | `items.lua`: 0 became 1, 2 became 3, 3 stayed 3. |
+| 2 | Hidden Cave: every hero's stage has one | Counted: one cave entrance in each of the four stages. `items.lua`: taking it put Ray Jack in his cave. |
+| 2 | Element B is in it | Counted: each of the four caves holds element B, and no stage has one outside its cave. |
+| 2 | Sphere: Ray Jack and Toby each have one | Counted: one in each of their stages and none anywhere else. |
+| 2 | It reveals something hidden | `rayjack_q.lua`: it raised every hidden stone in his maze. `toby_d.lua`: it brought up the land with element D. |
+| 2 | Some items are hidden; shooting uncovers them | `cover.lua`: Ray Jack's sphere sat on the map with cover 3. Without firing it stayed covered and was not taken. With firing its cover went to 0 and it was taken. |
+| 3 | Every hero's stage has one of each element, 16 in all | Counted, with the cave and, for Toby's D, the land the sphere brings up. |
+| 3 | A spell needs its element from all four heroes | `spell_party.lua`: with every hero holding every element the spell was cast. With Barusa short of element A, it was not. |
+
+What the stats do in play is not on the pages, because it has not been read or tested: how much
+a Shield point saves, what a Weapon point changes, how far a Jump point carries. The pages only
+say that the number goes up and where it stops.
 
 ## Items available (`tools/items.py`)
 

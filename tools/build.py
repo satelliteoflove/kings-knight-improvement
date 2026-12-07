@@ -28,6 +28,11 @@ def new_chr(chr_rom):
             sys.exit(f"font tile {tile:02X} is not all in color 3")
         to = (tile - 0x60) * 16
         out[to + 8:to + 16] = src[8:]
+    # The next 2 KB is for the instruction pages: the item pictures, tiles $00-$33 of the first
+    # stage's bank, at $04-$37, and the font's digits and A to D where they always are.
+    page = 0x800
+    out[page + 0x04 * 16:page + 0x38 * 16] = chr_rom[0:0x34 * 16]
+    out[page + 0x72 * 16:page + 0x80 * 16] = chr_rom[font + 0x72 * 16:font + 0x80 * 16]
     return bytes(out)
 
 

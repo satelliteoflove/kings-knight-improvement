@@ -52,6 +52,7 @@ endmacro
 ; RAM they are cleared on power-on and kept through Reset.
 !menu_layout = $0160    ; which menu is up: 0 with CONTINUE, 1 without, 2 the erase question
 !menu_pick   = $0161    ; the entry the cursor is on
+!howto_page  = $0165    ; the instruction page showing
 !save_state  = $0162    ; 0 not looked at since power-on, 1 working, 2 no save RAM on the board
 !wins        = $0163    ; times the game has been beaten
 !sum         = $0164    ; scratch for the save's checksum
@@ -67,6 +68,8 @@ endmacro
 'H' = $83 : 'I' = $84 : 'J' = $85 : 'K' = $86 : 'L' = $87 : 'M' = $88 : 'N' = $89
 'O' = $8A : 'P' = $8B : 'Q' = $8C : 'R' = $8D : 'S' = $8E : 'T' = $8F : 'U' = $90
 'V' = $91 : 'W' = $92 : 'X' = $93 : 'Y' = $94 : 'Z' = $95 : ''' = $96 : ' ' = $99
+'0' = $72 : '1' = $73 : '2' = $74 : '3' = $75 : '4' = $76 : '5' = $77 : '6' = $78
+'7' = $79 : '8' = $7A : '9' = $7B
 
 !flags     = $5F        ; one byte per hero: play this hero's stage (2 = new game, 1 = replay)
 !stage     = $A0
@@ -101,6 +104,9 @@ endmacro
 !save_hero    = $9542
 !clear_screen = $AF4F
 !title        = $8638
+!restart      = $8000   ; back to the title from anywhere: resets the stack
+!palette      = $0500   ; four background palettes, then four for sprites, 4 bytes each
+!palette_new  = $28     ; nonzero: the NMI handler sends the background palettes to the screen
 !new_game     = $86CC
 
 ; ---------------------------------------------------------------------------------------------
@@ -120,6 +126,13 @@ org $06 : db $42
 ; original uses the third. On the title that is the tan of the original PRESS START; the font as
 ; it stands would be dark red, and the logo needs that red left alone.
 !PAGE_TITLE = 32
+;
+; Pages 34 and 35 do the same for the instruction screens. tools/build.py fills them with the
+; thirteen item pictures (tiles $00-$33 of the first stage's bank, which has the sphere where the
+; title's bank does not) moved up to $04-$37, and the digits and A to D of the font where they
+; always are, at $72-$7F. The rest of the font is in the half that stays. The punctuation the
+; font lacks is drawn below.
+!PAGE_HOWTO = 34
 
 macro tile(page, n)
     org $10+$10000+(<page>*$400)+(<n>*16)       ; asar works left to right without these
@@ -135,6 +148,21 @@ endmacro
     db %00000000
     db %00011000
     db %00000000
+
+; In the font's own color, which is both bit planes.
+macro glyph(n, a, b, c, d, e, f, g)
+    %tile(!PAGE_HOWTO, <n>)
+    db <a>, <b>, <c>, <d>, <e>, <f>, <g>, $00
+    db <a>, <b>, <c>, <d>, <e>, <f>, <g>, $00
+endmacro
+
+%glyph($38, %00000000, %00000000, %00000000, %00000000, %00000000, %00110000, %00110000)   ; .
+%glyph($39, %00000000, %00000000, %00000000, %00000000, %00110000, %00110000, %01100000)   ; ,
+%glyph($3A, %00000000, %00011000, %00011000, %01111110, %00011000, %00011000, %00000000)   ; +
+%glyph($3B, %00000000, %00000000, %00000000, %01111110, %00000000, %00000000, %00000000)   ; -
+%glyph($3C, %00000011, %00000110, %00001100, %00011000, %00110000, %01100000, %11000000)   ; /
+%glyph($3D, %00000000, %00110000, %00110000, %00000000, %00110000, %00110000, %00000000)   ; :
+%glyph($3E, %01111100, %11000110, %00000110, %00011100, %00011000, %00000000, %00011000)   ; ?
 
 ; ---------------------------------------------------------------------------------------------
 ; The attract demo sets most of its hero's stats itself, after the stage is set up. A flag left
@@ -386,38 +414,116 @@ draw_text:                      ; A = which string
     sta.b !text
     lda.w strings+1,x
     sta.b !text+1
-    ldy.b #$00
 .next:
+    ldy.b #$00
     lda.b (!text),y
     beq .done
-    iny
     cmp.b #$A0
     bcc .put
     and.b #$1F
     pha
-    lda.b (!text),y
     iny
+    lda.b (!text),y
     tax
-    sty.b !textpos
     pla
     tay
     jsr !ppu_address            ; X = column, Y = row
-    ldy.b !textpos
-    bne .next
+    lda.b #$02
+    bne .on
 .put:
     sta.w !PPUDATA
+    lda.b #$01
+.on:
+    clc                         ; the string itself moves along, so a long one is no trouble
+    adc.b !text
+    sta.b !text
+    bcc .next
+    inc.b !text+1
     bne .next
 .done:
     rts
 
 strings:
-    dw .continue, .new, .erase, .hints
+    dw .continue, .new, .erase, .hints, .frame, .page1, .page2, .page3
 .hints:
     %line(1, 4)  : db "ALL NEED A B C D"
     %line(3, 4)  : db "B IS IN THE CAVE"
     %line(27, 4) : db "TOBY'S D VIA ORB IN ARROWS"
     %line(28, 4) : db "A REPLAY START GO"
     db $00
+
+; The instruction pages. An item's picture is four tiles, and its place must be on even rows and
+; columns to take a palette of its own.
+macro icon(row, col, item)
+    db $A0+<row>, <col>, (<item>-1)*4+4, (<item>-1)*4+5
+    db $A1+<row>, <col>, (<item>-1)*4+6, (<item>-1)*4+7
+endmacro
+
+pushtable
+'.' = $38 : ',' = $39 : '+' = $3A : '-' = $3B : '/' = $3C : ':' = $3D : '?' = $3E
+
+; On every page: columns 2 and 3 take the third palette, for the pictures (these eight bytes go
+; to the attribute table, which follows row 29), and the buttons along the bottom.
+.frame:
+    %line(30, 0) : db $88 : %line(30, 8) : db $88 : %line(30, 16) : db $88 : %line(30, 24) : db $88
+    %line(31, 0) : db $88 : %line(31, 8) : db $88 : %line(31, 16) : db $88 : %line(31, 24) : db $88
+    %line(28, 2) : db "A NEXT   B BACK   START EXIT"
+    db $00
+
+; Every line here is backed by a test, named in docs/findings.md under "The instruction pages".
+; Text goes on every other row: the font fills its tile, and lines on neighboring rows run together.
+.page1:
+    %line(2, 8)  : db "HOW TO PLAY  1/3"
+    %icon(4, 2, 1)
+    %line(4, 6)  : db "LIFE UP"
+    %line(6, 6)  : db "LIFE +1, UP TO 12."
+    %icon(8, 2, 2)
+    %line(8, 6)  : db "LIFE DOWN"
+    %line(10, 6) : db "LIFE -1. AT 0 YOU DIE."
+    %icon(12, 2, 6)
+    %line(12, 6) : db "JUMP"
+    %line(14, 6) : db "JUMP +1, UP TO 7."
+    %icon(16, 2, 5)
+    %line(16, 6) : db "SPEED"
+    %line(18, 6) : db "SPEED +1, UP TO 7."
+    %icon(20, 2, 3)
+    %line(20, 6) : db "WEAPON"
+    %line(22, 6) : db "WEAPON +1, UP TO 3."
+    %icon(24, 2, 4)
+    %line(24, 6) : db "SHIELD"
+    %line(26, 6) : db "SHIELD +1, UP TO 3."
+    db $00
+.page2:
+    %line(2, 8)  : db "HOW TO PLAY  2/3"
+    %icon(4, 2, 9)
+    %line(4, 6)  : db "HIDDEN CAVE"
+    %line(6, 6)  : db "EVERY HERO'S STAGE HAS"
+    %line(8, 6)  : db "ONE. ELEMENT B IS IN IT."
+    %icon(12, 2, 8)
+    %line(12, 6) : db "SPHERE"
+    %line(14, 6) : db "RAY JACK AND TOBY EACH"
+    %line(16, 6) : db "HAVE ONE. IT REVEALS"
+    %line(18, 6) : db "SOMETHING HIDDEN."
+    %line(22, 2) : db "SOME ITEMS ARE HIDDEN."
+    %line(24, 2) : db "SHOOTING UNCOVERS THEM."
+    db $00
+.page3:
+    %line(2, 8)  : db "HOW TO PLAY  3/3"
+    %icon(4, 2, 10)
+    %line(4, 6)  : db "ELEMENT A"
+    %icon(6, 2, 11)
+    %line(6, 6)  : db "ELEMENT B"
+    %icon(8, 2, 12)
+    %line(8, 6)  : db "ELEMENT C"
+    %icon(10, 2, 13)
+    %line(10, 6) : db "ELEMENT D"
+    %line(14, 2) : db "EVERY HERO'S STAGE HAS ONE"
+    %line(16, 2) : db "OF EACH, 16 IN ALL."
+    %line(20, 2) : db "A SPELL IN THE LAST STAGE"
+    %line(22, 2) : db "NEEDS ITS ELEMENT FROM ALL"
+    %line(24, 2) : db "FOUR HEROES."
+    db $00
+pulltable
 
 ; The title's strings use the tan font.
 pushtable
@@ -569,7 +675,8 @@ menu:
     jsr .leave
     %goto(!hero_screen)
 .how:
-    jmp .idle                   ; the instruction pages are still to come
+    jsr .leave
+    jmp howto
 
 .leave:
     lda.b #$00
@@ -600,6 +707,67 @@ menu:
 .first:   db 0, 1, 3
 .top:     db 14*8-1, 15*8-1, 16*8-1
 .left:    db 9*8, 9*8, 12*8
+
+; ---------------------------------------------------------------------------------------------
+; The instruction pages, from HOW TO PLAY. A or Right goes on, B or Left goes back, and Start, or
+; A on the last page, returns to the title.
+
+!PAGES = 3
+
+howto:
+    lda.b #$00
+    sta.w !howto_page
+.show:
+    jsr !clear_screen           ; blank, in the hero screen's palettes: white text
+    lda.b #$00
+    sta.w !PPUCTRL              ; NMI off while writing to the screen
+    sta.w !MMC3_SELECT          ; the pictures, in place of background tiles $00-$7F
+    lda.b #!PAGE_HOWTO
+    sta.w !MMC3_DATA
+    lda.b #$0A                  ; the third palette as stages 1 and 2 have it: an item on grass
+    sta.w !palette+9
+    lda.b #$00
+    sta.w !palette+10
+    lda.b #$20
+    sta.w !palette+11
+    inc.b !palette_new
+    lda.b #$04
+    jsr draw_text
+    clc
+    lda.w !howto_page
+    adc.b #$05
+    jsr draw_text
+    jsr !ppu_restore
+    jsr !screen_on
+.loop:
+    jsr !wait_frame
+    lda.b !pad
+    cmp.b !pad_before
+    beq .loop
+    sta.b !pad_before
+    cmp.b #$01
+    beq .next
+    cmp.b #$80
+    beq .next
+    cmp.b #$02
+    beq .back
+    cmp.b #$40
+    beq .back
+    cmp.b #$08
+    bne .loop
+.exit:
+    %goto(!restart)
+.next:
+    inc.w !howto_page
+    lda.w !howto_page
+    cmp.b #!PAGES
+    bcc .show
+    bcs .exit
+.back:
+    lda.w !howto_page
+    beq .loop
+    dec.w !howto_page
+    jmp .show
 
 ; ---------------------------------------------------------------------------------------------
 ; The battery save. It holds the lock, the win count and the four hero records. The heroes in it
