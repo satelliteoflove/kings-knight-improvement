@@ -130,8 +130,8 @@ org $06 : db $42
 ; Pages 34 and 35 do the same for the instruction screens. tools/build.py fills them with the
 ; thirteen item pictures (tiles $00-$33 of the first stage's bank, which has the sphere where the
 ; title's bank does not) moved up to $04-$37, and the digits and A to D of the font where they
-; always are, at $72-$7F. The rest of the font is in the half that stays. The punctuation the
-; font lacks is drawn below.
+; always are, at $72-$7F. The last stage's four arrows are at $40-$4F. The rest of the font is in
+; the half that stays. The punctuation the font lacks is drawn below.
 !PAGE_HOWTO = 34
 
 macro tile(page, n)
@@ -444,7 +444,7 @@ draw_text:                      ; A = which string
     rts
 
 strings:
-    dw .continue, .new, .erase, .hints, .frame, .page1, .page2, .page3
+    dw .continue, .new, .erase, .hints, .frame, .page1, .page2, .page3, .page4, .page5
 .hints:
     %line(1, 4)  : db "ALL NEED A B C D"
     %line(3, 4)  : db "B IS IN THE CAVE"
@@ -473,7 +473,7 @@ pushtable
 ; Every line here is backed by a test, named in docs/findings.md under "The instruction pages".
 ; Text goes on every other row: the font fills its tile, and lines on neighboring rows run together.
 .page1:
-    %line(2, 8)  : db "HOW TO PLAY  1/3"
+    %line(2, 8)  : db "HOW TO PLAY  1/5"
     %icon(4, 2, 1)
     %line(4, 6)  : db "LIFE UP"
     %line(6, 6)  : db "GIVES YOU MORE LIFE."
@@ -494,7 +494,7 @@ pushtable
     %line(26, 6) : db "HITS DO LESS DAMAGE."
     db $00
 .page2:
-    %line(2, 8)  : db "HOW TO PLAY  2/3"
+    %line(2, 8)  : db "HOW TO PLAY  2/5"
     %icon(4, 2, 9)
     %line(4, 6)  : db "HIDDEN CAVE"
     %line(6, 6)  : db "FIND SPECIAL ITEMS"      ; the manual's own words
@@ -505,7 +505,7 @@ pushtable
     %line(16, 6) : db "HIDDEN."
     db $00
 .page3:
-    %line(2, 8)  : db "HOW TO PLAY  3/3"
+    %line(2, 8)  : db "HOW TO PLAY  3/5"
     %icon(4, 2, 10)
     %line(4, 6)  : db "ELEMENT A"
     %icon(6, 2, 11)
@@ -518,7 +518,42 @@ pushtable
     %line(16, 2) : db "OF EACH, 16 IN ALL."
     %line(20, 2) : db "A SPELL IN THE LAST STAGE"
     %line(22, 2) : db "NEEDS ITS ELEMENT FROM ALL"
-    %line(24, 2) : db "FOUR HEROES."
+    %line(24, 2) : db "FOUR HEROES, AND ALL FOUR"
+    %line(26, 2) : db "HEROES ALIVE."
+    db $00
+; The arrows are "items" 16 to 19 to the icon macro: tiles $40-$4F.
+.page4:
+    %line(2, 8)  : db "HOW TO PLAY  4/5"
+    %line(4, 2)  : db "IN THE LAST STAGE THE HEROES"
+    %line(6, 2)  : db "FIGHT AS A TEAM. THE ONE IN"
+    %line(8, 2)  : db "FRONT IS THE LEADER. PRESS B"
+    %line(10, 2) : db "TO CAST THE LEADER'S SPELL."
+    %icon(14, 2, 16)
+    %icon(16, 2, 17)
+    %icon(18, 2, 18)
+    %icon(20, 2, 19)
+    %line(14, 6) : db "ARROWS"
+    %line(16, 6) : db "CHANGE THE FORMATION,"
+    %line(18, 6) : db "AND SO THE LEADER."
+    db $00
+; The spells' powers are in the manual's words.
+.page5:
+    %line(2, 8)  : db "HOW TO PLAY  5/5"
+    %icon(4, 2, 10)
+    %line(4, 6)  : db "KALIVA"
+    %line(6, 6)  : db "DEFEAT ENEMIES IN WATER."
+    %icon(8, 2, 11)
+    %line(8, 6)  : db "TOBY"
+    %line(10, 6) : db "DESTROY MONOLITHS."
+    %icon(12, 2, 12)
+    %line(12, 6) : db "BARUSA"
+    %line(14, 6) : db "CHANGE INTO A DRAGON."
+    %icon(16, 2, 13)
+    %line(16, 6) : db "RAY JACK"
+    %line(18, 6) : db "CHANGE INTO A WINGED"
+    %line(20, 6) : db "HORSE."
+    %line(24, 2) : db "EACH SPELL WORKS ONCE, IN"
+    %line(26, 2) : db "ONE PART OF THE STAGE."
     db $00
 pulltable
 
@@ -709,7 +744,7 @@ menu:
 ; The instruction pages, from HOW TO PLAY. A or Right goes on, B or Left goes back, and Start, or
 ; A on the last page, returns to the title.
 
-!PAGES = 3
+!PAGES = 5
 
 howto:
     lda.b #$00

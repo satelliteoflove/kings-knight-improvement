@@ -68,6 +68,44 @@ Tested on the original ROM (`tools/scenarios/spell_party.lua`): every hero given
 elements, Kaliva swapped to the front of the party list at her window, B pressed. With all four
 alive the spell was cast (`$DA` became 1). With Toby dead, nothing happened.
 
+Tested since, in the same script's first run, which goes on through the whole stage:
+
+- B before the first window, with Kaliva leading: nothing.
+- B in Kaliva's window with Toby leading: nothing. With Kaliva leading: cast.
+- B after that window has passed, with Kaliva leading: nothing. A spell stays on (`$DA`) until
+  its window ends (`$82E7`), and the windows come one after another, so each spell works once
+  and only in its own stretch of the stage.
+- Spells 2, 3 and 4 were cast in their windows with Toby, Barusa and Ray Jack leading. In the
+  pictures (`build/spell/`) spell 3 shows a dragon and spell 4 a winged horse.
+
+What each spell does, from the code at `$82F2`: spell 1 kills every enemy on the screen at the
+moment it is cast; spell 2 runs the routine the sphere uses in Ray Jack's stage (`$8151`); spells
+3 and 4 change the party's picture, and `$A145` lets nothing hurt it while `$DA` is 3 or more.
+Only the first of those has been read closely.
+
+## The last stage's arrows
+
+Items 23 to 26, at `$9D41-$9D66`. An arrow sets how many turns to make (`$95`), which way (`$96`)
+and a count of frames between turns (`$97`, 24 frames). `$934E` then turns the party list
+(`$89` on, the leader first) one place for each turn.
+
+| Item | Picture (tiles of bank 2) | What it does |
+|---|---|---|
+| 25 | Bent to the right, `$A8-$AB` | One turn: the last hero in the list becomes the leader. |
+| 26 | Bent to the left, `$AC-$AF` | One turn the other way: the second hero becomes the leader. |
+| 23, 24 | The two loops, `$A0-$A7` | One to three turns, picked by `$B164`, 23 the way of 25 and 24 the way of 26. |
+
+On the screen the party is a diamond. The leader is at the top and the list runs clockwise from
+there, so item 25 turns the diamond clockwise. Which picture is which item was matched by eye
+against a screenshot and the map (items 25 at the two right-bent arrows, 26 at a left-bent one,
+23 at a loop); which loop is 23 and which 24 was not.
+
+Tested (`tools/scenarios/arrows.lua`): the game's pickup routine was made to see each arrow under
+the party. Item 25 turned Toby, Barusa, Kaliva, Ray Jack into Ray Jack, Toby, Barusa, Kaliva, and
+item 26 turned it back. Items 23 and 24 made 1, 2 or 3 turns each time, their own ways. In the
+pictures Toby is at the top of the diamond before, and Ray Jack after. A party that walked onto a
+real item 23 in play turned the same way.
+
 ## Stage 5 party (`$8964-$89FC`)
 
 Living heroes join the party. Life is pooled and divided among them. Weapon, shield, speed and
@@ -148,7 +186,9 @@ by the item's number less 1. The numbers are the ones `tools/items.py` uses.
 A square's value in the map holds the item's number in its top five bits and its cover in the low
 three. An item can only be taken when the cover is 0 or 4 (`$9C4E-$9C56`). Numbers 15 to 22 are not
 items and are skipped. Numbers 23 to 27 use handlers 15 to 19 (`$9D41`, `$9D45`, `$9D54`, `$9D58`,
-`$9D69`), which set `$95-$98`; these are probably stage 5's arrows and are not worked out yet.
+`$9D69`), which set `$95-$98`. Numbers 23 to 26 are the last stage's arrows: see "The last stage's
+arrows" below. Number 27 adds one to `$98` and does nothing to the party; what `$98` is for has
+not been followed.
 
 ### The sphere (the manual's "?")
 
@@ -234,7 +274,13 @@ What each line on the HOW TO PLAY pages rests on. Nothing goes on a page without
 | 2 | Hidden Cave: find special items in here | The manual's wording. Counted: every cave holds stat items, Life Ups and element B. `items.lua`: taking the entrance put Ray Jack in his cave. |
 | 2 | Sphere: it reveals something hidden | `rayjack_q.lua`: it raised every hidden stone in his maze. `toby_d.lua`: it brought up the land with element D. |
 | 3 | Every hero's stage has one of each element, 16 in all | Counted, with the cave and, for Toby's D, the land the sphere brings up. |
-| 3 | A spell needs its element from all four heroes | `spell_party.lua`: with every hero holding every element the spell was cast. With Barusa short of element A, it was not. |
+| 3 | A spell needs its element from all four heroes, and all four heroes alive | `spell_party.lua`: with every hero alive and holding every element the spell was cast. With Barusa short of element A, it was not. With Toby dead, it was not. |
+| 4 | In the last stage the heroes fight as a team; the one in front is the leader | `arrows.lua` and its pictures: the first hero in the party list is the one at the top of the diamond. |
+| 4 | Press B to cast the leader's spell | `spell_party.lua`: in Kaliva's window B did nothing with Toby leading and cast with Kaliva leading. |
+| 4 | Arrows change the formation, and so the leader | `arrows.lua`: each of the four arrows turned the party and put a different hero in front. The pictures are the stage's own tiles. |
+| 5 | Kaliva and element A, Toby and B, Barusa and C, Ray Jack and D | `spell_party.lua`: each of the four spells was cast with that hero leading. The element each needs is from the table at `$9D0B`; only A was tested by taking one away. |
+| 5 | What each spell does | The manual's words. Seen: a dragon for Barusa's and a winged horse for Ray Jack's. Kaliva's and Toby's are read from the code, not watched. |
+| 5 | Each spell works once, in one part of the stage | `spell_party.lua`: B did nothing before Kaliva's window and nothing after it. |
 
 Chris asked on 2026-12-07 for the cave and the sphere to keep their mystery: the cave says what
 the manual says, the sphere says only that it reveals something hidden, and the pages do not say

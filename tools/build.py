@@ -33,6 +33,21 @@ def new_chr(chr_rom):
     page = 0x800
     out[page + 0x04 * 16:page + 0x38 * 16] = chr_rom[0:0x34 * 16]
     out[page + 0x72 * 16:page + 0x80 * 16] = chr_rom[font + 0x72 * 16:font + 0x80 * 16]
+    # The last stage's four arrows, tiles $A0-$AF of its bank, at $40-$4F. On the pages they take
+    # the items' palette (green, gray, white), so their colors are moved about to look as they
+    # do in the stage: the gray face from color 3 to 2, and the white edge and the light shadow
+    # from colors 1 and 2 to 3.
+    arrows = 2 * 0x2000 + 0xA0 * 16
+    to_color = {0: 0, 1: 3, 2: 3, 3: 2}
+    for n in range(16):
+        src = chr_rom[arrows + n * 16:arrows + n * 16 + 16]
+        low, high = bytearray(8), bytearray(8)
+        for y in range(8):
+            for x in range(8):
+                c = to_color[((src[y] >> (7 - x)) & 1) | (((src[8 + y] >> (7 - x)) & 1) << 1)]
+                low[y] |= (c & 1) << (7 - x)
+                high[y] |= (c >> 1) << (7 - x)
+        out[page + (0x40 + n) * 16:page + (0x41 + n) * 16] = low + high
     return bytes(out)
 
 
