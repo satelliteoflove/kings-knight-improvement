@@ -25,7 +25,7 @@ a replay starts that hero over from nothing, so going back could leave them weak
   - `ALL NEED A B C D`: every hero needs all four elements.
   - `B IS IN THE CAVE`: each hero's element B is in the hidden cave in their stage.
   - `TOBY'S D VIA ORB IN ARROWS`: Toby's element D only shows up after he takes the round item
-    (the "?" in the manual) that sits among some Life Down arrows in his stage.
+    (the "?" in the manual) that's hidden under grass among some Life Down arrows in his stage.
   - `A REPLAY START GO`: A picks heroes to replay, and Start goes.
 - A dead hero can now be replayed even if all four are dead. The original sent you back to the
   title screen.
