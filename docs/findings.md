@@ -124,6 +124,31 @@ Worked out from the code, for the battery save. Not yet run in an emulator.
   starts (`$86CC`) and when the hero screen opens (`$87BB`). So while `$DE` is set, `$05EA` holds
   the demo's heroes and `$0606` holds the real ones.
 
+## What each item does (`$9C13-$9D6F`)
+
+For the instruction pages. Read from the code; none of it has been tested in an emulator yet, and
+nothing goes on an instruction page until it has been.
+
+Picking an item up jumps through a table, high bytes at `$9C94` and low bytes at `$9CA7`, indexed
+by the item's number less 1. The numbers are the ones `tools/items.py` uses.
+
+| Item | Handler | What the code does |
+|---|---|---|
+| 1 Life Up | `$9CBA` | Life `$9A` goes up by 1, to 12 at most. |
+| 2 Life Down | `$9CC9` | Life goes down by 1. At 0 the hero dies (`$9667`). |
+| 3 Weapon | `$9CD6` | `$9B` goes up by 1, to 3 at most. |
+| 4 Shield | `$9CE6` | `$9C` goes up by 1, to 3 at most. |
+| 5 Speed | `$9CEA` | `$9D` goes up by 1, to 7 at most. |
+| 6 Jump | `$9CF5` | `$9E` goes up by 1, to 7 at most. |
+| 7 | `$9C39` | Nothing: the handler is a bare RTS. |
+| 8 "?" | `$9D10` | Sets `$D6` to `$28` in every stage. In Ray Jack's stage it also sets `$D4`. In Toby's it removes itself from the map and sets `$D4`, which leads to the land strip and element D (`$81F0-$8267`). In Kaliva's and Barusa's stages and in stage 5 only `$D6` is set. **What `$D6` does, and what `$D4` does for Ray Jack, are not worked out yet.** |
+| 9 Cave | `$9D29` | Removes itself and sets `$5E`, which sends the hero into the cave (`$8C27`). In stage 5 it only works once `$DD` is set. |
+| 10-13 Elements A-D | `$9CF9` | Sets the element's bit in `$9F`. |
+| 14-19 | `$9D9D`, `$9D41`, `$9D45`, `$9D54`, `$9D58`, `$9D69` | Not worked out yet. They set `$95-$98`; these are probably stage 5's arrows. |
+
+What the stats do in play (how much a Shield point saves, how far a Jump point goes) is also still
+to be read.
+
 ## Items available (`tools/items.py`)
 
 Counted from the ROM, by position, not by playing. Items come from the placement tables and from
