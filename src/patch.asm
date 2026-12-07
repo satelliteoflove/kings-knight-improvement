@@ -175,7 +175,6 @@ endmacro
 hints:
     %row(1)  : db "ALL NEED A B C D"
     %row(3)  : db "B IS IN THE CAVE"
-    %row(27) : db "TOBY'S D VIA ORB IN ARROWS"
     %row(28) : db "A REPLAY START GO"
     db $00
 

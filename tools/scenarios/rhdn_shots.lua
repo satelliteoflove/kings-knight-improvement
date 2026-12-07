@@ -1,4 +1,5 @@
--- Screenshots for the RHDN hack page, on the patched ROM.
+-- Screenshots for the RHDN hack page, on the patched ROM. The Toby ride at the end only shows
+-- what his "?" looks like; it is not one of the page's shots.
 --
 --   tools/run.py tools/scenarios/rhdn_shots.lua --rom build/kings-knight-improved.nes --out build/rhdn
 --
