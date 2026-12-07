@@ -297,7 +297,9 @@ What each line on the HOW TO PLAY pages rests on. Nothing goes on a page without
 | 5 | What each spell does | The manual's words. Seen: a dragon for Barusa's and a winged horse for Ray Jack's. `kaliva_spell.lua`: Kaliva's destroyed every enemy on screen in her stretch. Toby's is read from the code, not watched. |
 | 5 | Each spell works once, so use judiciously | The manual: "The spells must be used wisely as they can be used only once." `kaliva_spell.lua`: a second B in the same window did nothing. `spell_party.lua`: B did nothing before Kaliva's window and nothing after it. |
 
-Chris set the wording of the arrows line on page 4 and the last line on page 5 on 2026-12-07.
+Chris set the wording of the arrows line on page 4 and the last line on page 5 on 2026-12-07. He
+also decided to leave Kaliva's line in the manual's words ("Defeat enemies in water"), though the
+liquid looks like lava: it is what the manual says, and it tells the player enough.
 
 Chris asked on 2026-12-07 for the cave and the sphere to keep their mystery: the cave says what
 the manual says, the sphere says only that it reveals something hidden, and the pages do not say
@@ -342,11 +344,30 @@ weapon and 11 life-ups instead of 3.
 
 ## The patch (`src/patch.asm`, built by `tools/build.py`)
 
-Stays on CNROM. `tools/scenarios/flow.lua` plays the whole flow with forced stage clears and
-deaths. `tools/scenarios/regress.lua` compares work RAM frame by frame with the original over the
-title, the attract demo and 6,000 frames of a first stage under scripted input. They agree except
-for scratch bytes on nine frames, in three groups of three, each back in step straight afterwards
-(the map loader's temporaries, caught at a different point in their work).
+The game moves from CNROM to MMC3 with battery-backed memory; the layout is described at the top
+of `src/patch.asm`. The tests, all in `tools/scenarios/` and run on the patched ROM:
+
+- `menu.lua`: the title menu, the save (power off and on, one copy spoiled, both spoiled), a win
+  being counted, the erase question, and the attract demo still starting.
+- `flow.lua`: the warning before stage 5, replays, deaths in replays and new games, with forced
+  stage clears and deaths.
+- `howto.lua`: paging through the instruction pages and back out.
+- `badge.lua`: pictures of the title at several win counts.
+- `regress.lua`: compares work RAM frame by frame with the original over the title, the attract
+  demo and 6,000 frames of a first stage under scripted input.
+
+The last `regress.lua` run (2026-12-07, on the build with five instruction pages and the badge)
+covered 8,028 frames. The two differ while the title menu is up, where the menu's code runs in
+place of the original's title loop: scratch bytes `$00-$03`, and on the second visit to the title
+the countdown in `$1C`, which stays one tick apart until it runs out some 480 frames into the
+stage. Nothing else differed in that time. Through the whole attract demo they agree. In the
+stage they agree except for scratch bytes on nine frames, in three groups of three, each back in
+step straight afterwards (the map loader's temporaries, caught at a different point in their
+work); the CNROM build showed the same nine.
+
+`tools/run.py`'s `at()` hooks an address in the original program. On the patched ROM the new
+code shares `$8000-$9FFF` with the original's first bank, so the hook checks which bank is
+mapped before it counts.
 
 Mesen gives an unknown ROM no controller when its port is set to none, so `tools/run.py` asks for
 one on the command line.

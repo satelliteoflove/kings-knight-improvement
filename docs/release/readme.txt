@@ -9,9 +9,9 @@ ABOUT
 King's Knight's last stage has four spells. Each one needs an element from
 every hero's stage, so there are 16 elements to find in all, and a spell also
 only works while all four heroes are alive. That's a tall order, and nothing
-in the game tells you any of this. If something's missing, and it probably is,
-you find out in the last stage when a spell doesn't work (probably dying to the
-scrolling screen, stuck at the solid wall), with no hint as to why.
+in the game tells you any of this. If something's missing, and it probably
+is, you find out in the last stage when a spell doesn't work (probably dying
+to the scrolling screen, stuck at the solid wall), with no hint as to why.
 
 The game does have a way to go back and replay a hero's stage, but it's only
 described in the manual (Reset, then Select at the title screen), and a
@@ -22,12 +22,48 @@ This patch makes the buildup to the final stage less frustrating without
 changing how the stages play. It tells you when you're about to go into the
 last stage without what you need, and makes it a lot less painful to go back
 and get it. Plus, if you replay a hero's stage, they build on their prior
-progress instead of losing it. The intention of this patch is to make the game
-more fair while changing as little as possible.
+progress instead of losing it. The intention of this patch is to make the
+game more fair while changing as little as possible.
+
+It's also for anyone playing without the manual, which these days is most
+people. The basics the manual covered are now in the game, on a few HOW TO
+PLAY pages off the title screen, and your heroes are saved to the cartridge,
+so turning the game off doesn't throw them away.
 
 
 WHAT THE PATCH CHANGES
 ----------------------
+
+The title menu and saving
+
+  The title screen has a menu with NEW GAME and HOW TO PLAY. CONTINUE joins
+  them once all four heroes have played their stages.
+
+  The heroes are saved to the cartridge's battery when the fourth hero's
+  stage ends, and again after every replayed stage.
+
+  CONTINUE opens the hero screen, where you can pick heroes to replay or
+  press Start to go on to the last stage. NEW GAME asks first if there are
+  saved heroes to lose.
+
+  Once you've beaten the game, a small crown shows on the title screen with
+  the number of times you've done it. A win also retires the heroes that did
+  it, so the next game starts fresh.
+
+How to play
+
+  HOW TO PLAY is five short pages:
+
+    1. What the Life Up, Life Down, Jump, Speed, Weapon and Shield items do.
+    2. The hidden cave and the sphere (the "?" in the manual).
+    3. The elements, and what a spell needs before it will work.
+    4. How the heroes fight as a team in the last stage, and what its
+       arrows do.
+    5. Each hero's spell.
+
+  The pages say about as much as the manual did. They don't say where
+  anything is hidden or lay out exact numbers. Every line on them was
+  checked against the game's code and tested in an emulator.
 
 The warning before the last stage
 
@@ -37,7 +73,7 @@ The warning before the last stage
   last stage as before.
 
   The old way of getting to the hero screen, Reset and then Select at the
-  title screen, still works once you've reached the last stage.
+  title screen, still works once all four heroes have played their stages.
 
 Replays
 
@@ -59,6 +95,11 @@ Elements and hints
     ALL NEED A B C D    Every hero needs all four elements.
     B IS IN THE CAVE    Each hero's element B is in the hidden cave in
                         their stage.
+    TOBY'S D VIA ORB IN ARROWS
+                        Toby's element D only shows up after he takes the
+                        round item (the "?" in the manual) that's hidden
+                        under grass among some Life Down arrows in his
+                        stage.
     A REPLAY START GO   A picks heroes to replay, and Start goes.
 
 
@@ -69,9 +110,6 @@ WHAT HASN'T CHANGED
   of the screen, the Life Downs, items hidden under terrain you have to
   shoot, and the last stage using the weakest stats in the party are all
   still there. A new game also starts every hero from nothing, as before.
-
-  The patch fits in the space the original cartridge already had, on the
-  same board (CNROM), so the patched ROM is the same size as the original.
 
 
 REQUIRED ROM
@@ -85,9 +123,9 @@ REQUIRED ROM
   The patch won't apply to any other dump.
 
   After patching:
-  Size:    65,552 bytes
-  CRC32:   4341F912
-  SHA-1:   F869E9E428AB463F5DDC081F6D7EE157F1B57829
+  Size:    131,088 bytes
+  CRC32:   2D472E5B
+  SHA-1:   4B0B29AEDC3F7100CF65E2110C5E2277C0B8CD8D
 
 
 HOW TO APPLY
@@ -105,9 +143,16 @@ HOW TO APPLY
 EMULATORS AND HARDWARE
 ----------------------
 
-  The patch was played through to the ending in RetroArch with the Mesen
-  core, and tested with scripted runs in Mesen 2. It hasn't been tried on a
-  real NES or a flash cartridge.
+  The original cartridge has no save memory and had very little room left,
+  so the patch moves the game to a different board: MMC3 (mapper 4) with
+  battery-backed memory. The patched ROM is twice the size of the original.
+  None of this matters in an emulator. A real cartridge would need an MMC3
+  board with save RAM.
+
+  This build was tested with scripted runs in Mesen 2. An earlier build,
+  from before the title menu, the saving and the HOW TO PLAY pages were
+  added, was played through to the ending in RetroArch with the Mesen core.
+  It hasn't been tried on a real NES or a flash cartridge.
 
 
 HOW THIS WAS MADE

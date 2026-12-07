@@ -3,7 +3,7 @@
 --   tools/run.py tools/scenarios/rhdn_shots.lua --rom build/kings-knight-improved.nes --out build/rhdn
 --
 -- Nobody can die. Stage clears are forced and the elements a hero "found" are poked in, as in
--- flow.lua. Toby's stage is ridden for real, as far as the "?" among the Life Down
+-- flow.lua. The win shown on the title's badge is poked in too. Toby's stage is ridden for real, as far as the "?" among the Life Down
 -- arrows, with Toby firing up column 8 to uncover it.
 
 local REC = 0x05EA
@@ -43,7 +43,14 @@ function scenario()
     if only then for i = 0, 3 do poke(0x5F + i, i == only and 2 or 0) end end
   end)
 
-  for f = 1, 600, 60 do wait(60); shot(string.format("title-%03d", f)) end
+  print("== the title menu on a new cartridge, and the instruction pages")
+  wait(150)
+  shot("title-new")
+  press("down"); wait(4); press("start"); wait(60)
+  for page = 1, 5 do
+    shot("howto-" .. page)
+    press("a"); wait(40)
+  end
 
   print("== a new game: play, then clear stages")
   reset(); wait(120)
@@ -63,11 +70,17 @@ function scenario()
   wait(30)
   shot("warning")
 
+  print("== the title once the heroes are saved, with one win on the badge")
+  poke(0x0163, 1)                              -- the count of wins; Reset keeps it
+  reset(); wait(150)
+  shot("title-continue")
+
   print("== Toby alone, ridden to the ? among the arrows")
   reset(); wait(120)
   only = 3
   loaded = nil
-  press("start")
+  press("down"); wait(4); press("start"); wait(60)   -- NEW GAME, which asks first
+  press("down"); wait(4); press("start")             -- YES
   in_stage(3)
   only = nil
   local last = -1
