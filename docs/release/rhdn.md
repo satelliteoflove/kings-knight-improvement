@@ -37,6 +37,33 @@ ROM SHA-1: FB4DA8C4F212D4ED2C7552681B7105C9691EC6E1
 ROM CRC32: 01B4CA89
 ```
 
+## Game entry
+
+RHDN had no entry for the game, so one has to be added before the hack can be submitted. The facts
+below are for its form, whose exact fields haven't been checked.
+
+- **Title:** King's Knight
+- **Platform:** NES
+- **Publisher:** Square (Square Soft, Inc. in North America)
+- **Developer:** sources disagree. Wikipedia says Square and Workss, StrategyWiki says Bits
+  Laboratory.
+- **Genre:** Shooter (vertically scrolling)
+- **Released:** September 18, 1986 in Japan, September 1989 in North America (Wikipedia's dates; the
+  US title screen says 1989)
+- **Title screen:** `build/release/game-entry/title-original.png`, from the original US ROM
+
+## Game description
+
+King's Knight is a vertically scrolling shooter from Square, first released for the Famicom in 1986
+and brought to the NES in 1989. Princess Claire of Izander has been kidnapped by a dragon, and four
+heroes set out to save her: Ray Jack the knight, Kaliva the wizard, Barusa the monster and Toby the
+thief.
+
+Each hero first goes through a stage alone, shooting enemies and breaking up the terrain to find
+items that raise their weapon, shield, speed and jump. The magic elements needed for the heroes'
+spells are also hidden in those stages. The heroes who survive then join up as a party for the fifth
+and last stage, where the spells are used on the way to the dragon.
+
 ## Hack page description
 
 King's Knight is one of Square's earliest games, a vertically scrolling shooter in which four heroes

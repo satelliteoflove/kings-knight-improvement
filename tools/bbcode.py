@@ -5,6 +5,7 @@
 
 Reads docs/release/rhdn.md and writes one file for each text into build/release/:
 
+    game-entry.bbcode.txt   the description for the game's own entry
     hack-page.bbcode.txt    the hack page's description
     news.bbcode.txt         the news post
     forum-post.bbcode.txt   the Personal Projects forum post
@@ -21,6 +22,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "docs", "release", "rhdn.md")
 OUT = os.path.join(ROOT, "build", "release")
 TEXTS = {
+    "Game description": "game-entry.bbcode.txt",
     "Hack page description": "hack-page.bbcode.txt",
     "News post": "news.bbcode.txt",
     "Personal Projects forum post": "forum-post.bbcode.txt",
