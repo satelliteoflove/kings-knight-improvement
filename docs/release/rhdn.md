@@ -245,6 +245,27 @@ https://github.com/satelliteoflove/kings-knight-improvement
 
 If you run into anything odd, feel free to post here or open an issue there.
 
+## GitHub release notes (v1.0)
+
+```
+The first release of the King's Knight Improvement Patch.
+
+King's Knight's last stage has four spells. Each one needs an element from every hero's stage, and a spell only works while all four heroes are alive. Nothing in the game tells you any of this. This patch warns you before you go into the last stage without what you need, and lets you go back and replay a hero's stage without losing what they'd already earned. It also puts the basics from the manual into the game, on a few HOW TO PLAY pages off a new title menu, and saves your heroes to battery. How the stages play isn't changed.
+
+The menu, the pages and the saving wouldn't fit on the original cartridge, which is a CNROM board with no save memory. So the patch converts the game to MMC3 (mapper 4) with battery-backed memory, and the patched ROM is twice the size of the original.
+
+The zip has the BPS patch and `readme.txt`. Apply the BPS to `King's Knight (USA).nes`, with its 16-byte iNES header, using Floating IPS (Flips), Rom Patcher JS or another BPS patcher.
+
+- Original ROM: CRC32 `D8ABBFD8`, SHA-1 `B43816495EB567D88FB2F25CDD9950384FA5C905`
+- Patched ROM: CRC32 `2D472E5B`, SHA-1 `4B0B29AEDC3F7100CF65E2110C5E2277C0B8CD8D`
+
+**This has only been tested in emulators:** Mesen 2, and RetroArch with the Mesen core. It hasn't been tried on a real NES or a flash cart.
+
+I made this patch with Claude, Anthropic's AI model, working in Claude Code. Claude did the reverse engineering and wrote the patch's code and its build and test tools. I set the goals, decided which changes to make and which to leave alone, played it, and pointed out what looked or felt wrong.
+
+If you find something that seems off, feel free to open an issue and I'll take a look.
+```
+
 ## Screenshots
 
 Taken from the patched ROM at the NES's own 256 by 240, in `build/release/screenshots/` (kept out
