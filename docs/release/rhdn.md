@@ -153,9 +153,17 @@ GitHub: https://github.com/satelliteoflove/kings-knight-improvement
 **King's Knight Improvement Patch**
 
 I've just released a patch for King's Knight on the NES, and I wanted to say a bit about why I made
-it. The short version is that I wanted to fix the biggest frustrations I had with a game I could
-never finish as a kid. I'd get to the last stage and die there (probably to the scrolling screen,
-stuck at the solid wall), with no idea why.
+it.
+
+I got this game as a kid, on trade from a used video game store, and it didn't come with a manual. I
+was utterly confused by the whole thing. I thought it was difficult and unforgiving, and when my
+brothers and I got to the fifth and last stage, we just accepted that we'd lose when we made it to
+the obelisks. It turns out you need Toby's spell to destroy them, and we didn't know the game even
+*had* spells.
+
+I never finished the game as a kid, and it really made me think worse of King's Knight than I would
+have if I'd had the instructions and known about the hero screen and the spells. It was still
+stinkin' hard, though...
 
 I want to be up front that I built this with Claude, Anthropic's AI model. It did the reverse
 engineering and wrote the code and the testing tools, working under my direction, and I set the
@@ -196,13 +204,14 @@ turn into a walkthrough:
 The last one is there because Toby's element D doesn't exist until you pick up a different item
 first, and I thought that one needed a real hint. Everything else is still yours to find.
 
-It also grew a little past that. Most people who try this game now won't have the manual, and the
-whole point was to make the game playable for them too. So the title screen has a menu now, and one
-of the options is HOW TO PLAY. It's five short pages on what the items do, the hidden cave, the
-elements, how the last stage works and what each hero's spell is for. It says about what the manual
-said and no more...the manual itself just puts a "?" next to one of the items, and I wanted that one
-to stay a mystery. Every line on those pages got checked against the game's code and then tested,
-since the manual doesn't always match what the game actually does (the replay thing above, for one).
+It also grew a little past that. Most people who try this game now won't have the manual (I sure
+didn't), and the whole point was to make the game playable for them too. So the title screen has a
+menu now, and one of the options is HOW TO PLAY. It's five short pages on what the items do, the
+hidden cave, the elements, how the last stage works and what each hero's spell is for. It says about
+what the manual said and no more...the manual itself just puts a "?" next to one of the items, and I
+wanted that one to stay a mystery. Every line on those pages got checked against the game's code and
+then tested, since the manual doesn't always match what the game actually does (the replay thing
+above, for one).
 
 The heroes are saved to battery now as well. In the original they were gone as soon as you turned
 the power off, so you had to do all of it in one sitting. Now there's a CONTINUE option on the title
