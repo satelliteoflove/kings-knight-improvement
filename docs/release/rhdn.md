@@ -7,10 +7,16 @@ The drafts here are Markdown. `tools/bbcode.py` writes each one out ready to pas
 BBCode with one line to a paragraph, as `hack-page.bbcode.txt`, `news.bbcode.txt` and
 `forum-post.bbcode.txt` in `build/release/`. Run it again after any change to the drafts.
 
+The hack page was published on 2026-12-26: https://www.romhacking.net/hacks/10843/. The news post was
+submitted the same day.
+
 ## The file and the form
 
-The file to upload is `build/release/kings-knight-improvement-v1.0.zip`, which holds the BPS
-patch and `readme.txt`. It's made from `build/kings-knight-improved.bps` and
+RHDN doesn't host the files of ROM hacks, so its form takes a download link:
+https://github.com/satelliteoflove/kings-knight-improvement/releases/download/v1.0/kings-knight-improvement-v1.0.zip
+
+That file is `build/release/kings-knight-improvement-v1.0.zip`, which holds the BPS patch and
+`readme.txt`. It's made from `build/kings-knight-improved.bps` and
 `docs/release/readme.txt`.
 
 For the hack page's form:
@@ -36,6 +42,33 @@ File CRC32: D8ABBFD8
 ROM SHA-1: FB4DA8C4F212D4ED2C7552681B7105C9691EC6E1
 ROM CRC32: 01B4CA89
 ```
+
+## Game entry
+
+RHDN had no entry for the game, so one has to be added before the hack can be submitted. The facts
+below are for its form, whose exact fields haven't been checked.
+
+- **Title:** King's Knight
+- **Platform:** NES
+- **Publisher:** Square (Square Soft, Inc. in North America)
+- **Developer:** sources disagree. Wikipedia says Square and Workss, StrategyWiki says Bits
+  Laboratory.
+- **Genre:** Shooter (vertically scrolling)
+- **Released:** September 18, 1986 in Japan, September 1989 in North America (Wikipedia's dates; the
+  US title screen says 1989)
+- **Title screen:** `build/release/game-entry/title-original.png`, from the original US ROM
+
+## Game description
+
+King's Knight is a vertically scrolling shooter from Square, first released for the Famicom in 1986
+and brought to the NES in 1989. Princess Claire of Izander has been kidnapped by a dragon, and four
+heroes set out to save her: Ray Jack the knight, Kaliva the wizard, Barusa the monster and Toby the
+thief.
+
+Each hero first goes through a stage alone, shooting enemies and breaking up the terrain to find
+items that raise their weapon, shield, speed and jump. The magic elements needed for the heroes'
+spells are also hidden in those stages. The heroes who survive then join up as a party for the fifth
+and last stage, where the spells are used on the way to the dragon.
 
 ## Hack page description
 
@@ -242,6 +275,8 @@ It's been tested in RetroArch with the Mesen core and in Mesen 2. I haven't been
 real hardware, so if anyone runs it on a console or a flash cart, I'd really like to hear how it
 goes. The source and notes are on GitHub:
 https://github.com/satelliteoflove/kings-knight-improvement
+
+The hack's page on RHDN: https://www.romhacking.net/hacks/10843/
 
 If you run into anything odd, feel free to post here or open an issue there.
 
