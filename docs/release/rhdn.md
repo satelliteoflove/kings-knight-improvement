@@ -12,8 +12,11 @@ submitted the same day.
 
 ## The file and the form
 
-The file to upload is `build/release/kings-knight-improvement-v1.0.zip`, which holds the BPS
-patch and `readme.txt`. It's made from `build/kings-knight-improved.bps` and
+RHDN doesn't host the files of ROM hacks, so its form takes a download link:
+https://github.com/satelliteoflove/kings-knight-improvement/releases/download/v1.0/kings-knight-improvement-v1.0.zip
+
+That file is `build/release/kings-knight-improvement-v1.0.zip`, which holds the BPS patch and
+`readme.txt`. It's made from `build/kings-knight-improved.bps` and
 `docs/release/readme.txt`.
 
 For the hack page's form:
@@ -273,7 +276,7 @@ real hardware, so if anyone runs it on a console or a flash cart, I'd really lik
 goes. The source and notes are on GitHub:
 https://github.com/satelliteoflove/kings-knight-improvement
 
-The patch is on its hack page: https://www.romhacking.net/hacks/10843/
+The hack's page on RHDN: https://www.romhacking.net/hacks/10843/
 
 If you run into anything odd, feel free to post here or open an issue there.
 
