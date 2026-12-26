@@ -7,6 +7,9 @@ The drafts here are Markdown. `tools/bbcode.py` writes each one out ready to pas
 BBCode with one line to a paragraph, as `hack-page.bbcode.txt`, `news.bbcode.txt` and
 `forum-post.bbcode.txt` in `build/release/`. Run it again after any change to the drafts.
 
+The hack page was published on 2026-12-26: https://www.romhacking.net/hacks/10843/. The news post was
+submitted the same day.
+
 ## The file and the form
 
 The file to upload is `build/release/kings-knight-improvement-v1.0.zip`, which holds the BPS
@@ -269,6 +272,8 @@ It's been tested in RetroArch with the Mesen core and in Mesen 2. I haven't been
 real hardware, so if anyone runs it on a console or a flash cart, I'd really like to hear how it
 goes. The source and notes are on GitHub:
 https://github.com/satelliteoflove/kings-knight-improvement
+
+The patch is on its hack page: https://www.romhacking.net/hacks/10843/
 
 If you run into anything odd, feel free to post here or open an issue there.
 
