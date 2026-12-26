@@ -182,4 +182,4 @@ CREDITS
 VERSION HISTORY
 ---------------
 
-  1.0 (date to be set at release)  First release.
+  1.0 (2026-12-26)  First release.

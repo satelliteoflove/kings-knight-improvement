@@ -3,6 +3,36 @@
 Three texts for the release: the hack page's description, the news post, and the Personal
 Projects forum post. The screenshots for each are listed at the end.
 
+## The file and the form
+
+The file to upload is `build/release/kings-knight-improvement-v1.0.zip`, which holds the BPS
+patch and `readme.txt`. It's made from `build/kings-knight-improved.bps` and
+`docs/release/readme.txt`.
+
+For the hack page's form:
+
+- **Title:** King's Knight Improvement Patch
+- **Game and platform:** King's Knight, NES
+- **Category:** Improvement
+- **Version:** 1.0
+- **Release date:** 2026-12-26
+- **What was modified:** graphics (the title's font and crown, the element letters), text, and
+  game play
+- **Patching information:** apply to the US ROM with its 16-byte iNES header. The patched ROM is
+  MMC3 (mapper 4) with battery-backed memory.
+- **Source:** https://github.com/satelliteoflove/kings-knight-improvement
+
+ROM information, in the form the site asks for. "File" is the ROM with its header, which is what
+the patch applies to, and "ROM" is the same data without the header:
+
+```
+King's Knight (USA).nes
+File SHA-1: B43816495EB567D88FB2F25CDD9950384FA5C905
+File CRC32: D8ABBFD8
+ROM SHA-1: FB4DA8C4F212D4ED2C7552681B7105C9691EC6E1
+ROM CRC32: 01B4CA89
+```
+
 ## Hack page description
 
 King's Knight is one of Square's earliest games, a vertically scrolling shooter in which four
@@ -127,7 +157,7 @@ If you run into anything odd, feel free to post here or open an issue there.
 
 ## Screenshots
 
-Taken from the patched ROM at the NES's own 256 by 240, in `build/rhdn/final/` (kept out of git,
+Taken from the patched ROM at the NES's own 256 by 240, in `build/release/screenshots/` (kept out of git,
 since they're the game's graphics). `tools/scenarios/rhdn_shots.lua` takes them again. The stage
 clears in them are forced and the one win on the badge is set by the script.
 
