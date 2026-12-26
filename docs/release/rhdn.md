@@ -39,176 +39,199 @@ ROM CRC32: 01B4CA89
 
 ## Hack page description
 
-King's Knight is one of Square's earliest games, a vertically scrolling shooter in which four
-heroes each clear a stage of their own and then join up for the last one. It's a hard game, and
-it explains very little. The last stage has four spells. Each one needs an element from every
-hero's stage, so there are 16 elements to find in all, and a spell also only works while all four
-heroes are alive. That's a tall order, and nothing in the game tells the player any of this. If
-something's missing, and it probably is, the player finds out in the last stage when a spell
-doesn't work (probably dying to the scrolling screen, stuck at the solid wall), with no hint as
-to why.
+King's Knight is one of Square's earliest games, a vertically scrolling shooter in which four heroes
+each clear a stage of their own and then join up for the last one. It's a hard game, and it explains
+very little. The last stage has four spells. Each one needs an element from every hero's stage, so
+there are 16 elements to find in all, and a spell also only works while all four heroes are alive.
+That's a tall order, and nothing in the game tells the player any of this. If something's missing,
+and it probably is, the player finds out in the last stage when a spell doesn't work (probably dying
+to the scrolling screen, stuck at the solid wall), with no hint as to why.
 
-The game does have a way to go back and replay a hero's stage, but it's only described in the
-manual (Reset, then Select at the title screen), and a replay starts that hero over from nothing,
-so going back could leave them weaker than before.
+The game does have a way to go back and replay a hero's stage, but it's only described in the manual
+(Reset, then Select at the title screen), and a replay starts that hero over from nothing, so going
+back could leave them weaker than before.
 
 This patch makes the buildup to the last stage less frustrating without changing how the stages
-play. It warns the player before they go into the last stage without what they need, and makes it
-a lot less painful to go back and get it. Plus, a hero who replays their stage builds on their
-prior progress instead of losing it. It's also for anyone playing without the manual, which these
-days is most people, so the basics the manual covered are now in the game and the heroes are
-saved to the cartridge. The intention of this patch is to make the game more fair while changing
-as little as possible.
+play. It warns the player before they go into the last stage without what they need, and makes it a
+lot less painful to go back and get it. Plus, a hero who replays their stage builds on their prior
+progress instead of losing it. It's also for anyone playing without the manual, which these days is
+most people, so the basics the manual covered are now in the game and the heroes are saved to the
+cartridge. The intention of this patch is to make the game more fair while changing as little as
+possible.
 
 The patch was made with Claude, Anthropic's AI model, which did the reverse engineering and wrote
 the code and the testing tools under the author's direction.
 
-What it changes:
+What it changes on the way to the last stage:
 
-- A title menu. The title screen now has NEW GAME and HOW TO PLAY, and CONTINUE once all four
-  heroes have played their stages.
-- Instructions in the game. HOW TO PLAY is five short pages covering what the items do, the
-  hidden cave and the sphere (the "?" in the manual), the elements, how the heroes fight as a
-  team in the last stage, and each hero's spell. The pages say about as much as the manual did,
-  and don't say where anything is hidden. Every line on them was checked against the game's code
-  and tested in an emulator.
-- Battery saves. The heroes are saved when the fourth hero's stage ends, and again after every
-  replayed stage. In the original they only lasted until the power went off. CONTINUE opens the
-  hero screen, and NEW GAME asks before it erases saved heroes.
-- A warning before the last stage. Reaching the last stage with a hero dead or an element
-  missing brings up the hero screen instead. The player presses A on the heroes they want to
-  replay, and then Start. Pressing Start without picking anyone goes on to the last stage as
-  before.
-- Replays build on what a hero already has. A replayed hero keeps the stats and elements they
-  already had and starts with full life. Anything new they find adds to it. A hero who dies
-  during a replay stays dead until they clear their stage, but doesn't lose anything.
+- A warning before the last stage. The original goes straight into the last stage with whatever the
+  heroes have. If any hero is missing an element, that element's spell can't be cast, and if any
+  hero is dead, none of the four spells can be cast for the whole stage. The game says nothing about
+  either. With the patch, reaching the last stage with a hero dead or an element missing brings up
+  the hero screen instead. The player presses A on the heroes they want to replay, and then Start.
+  Pressing Start without picking anyone goes on to the last stage as before.
+- Replays build on what a hero already has. In the original, a replayed hero starts from nothing,
+  and whatever they finish the replay with takes the place of what they had. The manual warns that a
+  hero's items can be lost if the stage isn't completed, but they're replaced even when it is. The
+  last stage also uses the lowest weapon, shield, speed and jump in the party, so sending one hero
+  back for a single element could leave all four weaker. With the patch, a replayed hero keeps the
+  stats and elements they already had and starts with full life, and anything new they find adds to
+  it. A hero who dies during a replay stays dead until they clear their stage, but doesn't lose
+  anything.
+- A dead hero can be replayed even if all four heroes are dead. The original sent the player back to
+  the title screen.
 - Elements shown as letters. The hero screen, and the screen at the end of each stage, show the
-  elements a hero has found as letters (A, B, C, D) instead of asterisks, so it's easy to see
-  which ones are missing.
-- Hints on the hero screen. "ALL NEED A B C D" means every hero needs all four elements, "B IS IN
-  THE CAVE" means each hero's element B is in the hidden cave in their stage, and "TOBY'S D VIA
-  ORB IN ARROWS" points to the one element that only shows up after another item is taken. It
-  also says "A REPLAY START GO": A picks heroes to replay, and Start goes.
-- A dead hero can be replayed even if all four heroes are dead. The original sent the player back
-  to the title screen.
-- A count of games won. Beating the game puts a small crown on the title screen with the number
-  of wins under it. A win also retires the heroes that did it, so the next game starts fresh.
+  elements a hero has found as letters (A, B, C, D) instead of asterisks, so it's easy to see which
+  ones are missing.
+- Hints on the hero screen. They say what to look for without saying exactly where it is. "ALL NEED
+  A B C D" means every hero needs all four elements, "B IS IN THE CAVE" means each hero's element B
+  is in the hidden cave in their stage, and "TOBY'S D VIA ORB IN ARROWS" points to the one element
+  that only shows up after another item is taken. The screen also says "A REPLAY START GO": A picks
+  heroes to replay, and Start goes.
 
-Importantly, how the stages play isn't changed, and the patch doesn't make them any easier.
-Getting crushed at the bottom of the screen, the Life Downs, items hidden under terrain that has
-to be shot, and the last stage using the weakest stats in the party all stay as they were. Those
-were design decisions from a time when hard and often opaque games were the norm, and after
-consideration it was decided to leave them alone. Where the elements are hidden is also left for
-the player to find, beyond the hints above. A new game starts every hero from nothing, as before.
+What it adds:
 
-The menu, the instruction pages and the saving wouldn't fit on the original cartridge. It's a
-CNROM board, which has no save memory, and its 32 KB of program had only 159 bytes left unused.
-So the patch converts the game to MMC3 (mapper 4) with battery-backed memory. The original
-program sits where it always was, with 194 of its bytes changed, and the new code and graphics
-go in banks added beside it, which makes the patched ROM twice the size of the original. None of
-this matters in an emulator, but a real cartridge would need an MMC3 board with save RAM.
+- A title menu. The original's title screen waits for Start. It also takes Select, to open the hero
+  screen, but only after the last stage has been reached, and only the manual mentions it. The title
+  screen now has a menu with NEW GAME and HOW TO PLAY, and CONTINUE once all four heroes have played
+  their stages. CONTINUE opens the hero screen. Select still does too.
+- Instructions in the game. HOW TO PLAY is there for the player who doesn't have a copy of the
+  manual to read. It's five short pages: what each item does, the hidden cave and the sphere (the
+  "?" in the manual), the elements and what a spell needs before it will work, how the heroes fight
+  as a team in the last stage, and each hero's spell. The pages say about as much as the manual did.
+  They don't give exact numbers or say where anything is hidden, since finding those things is part
+  of the game. Every line on them was checked against the game's code and tested in an emulator.
+- Battery saves. In the original the heroes only lasted until the power went off, so the whole game
+  had to be played in one sitting. They're now saved when the fourth hero's stage ends, and again
+  after every replayed stage. Two copies are kept, so a save that's cut short by turning the power
+  off doesn't lose the heroes. NEW GAME asks before it erases saved heroes.
+- A count of games won. Beating the game puts a small crown on the title screen with the number of
+  wins under it. A win also retires the heroes that did it, so the next game starts fresh.
 
-Tested in Mesen 2 and in RetroArch with the Mesen core. The author played an earlier build
-through to the ending, from before the title menu, the saving and the HOW TO PLAY pages were
-added. Those were tested with scripted runs. It hasn't been tried on a real NES or a flash
-cartridge. The source and notes are at https://github.com/satelliteoflove/kings-knight-improvement
+The menu, the instruction pages and the saving wouldn't fit on the original cartridge. It's a CNROM
+board, which has no save memory, and its 32 KB of program had only 159 bytes left unused. So the
+patch converts the game to MMC3 (mapper 4) with battery-backed memory. The original program sits
+where it always was, with 194 of its bytes changed, and the new code and graphics go in banks added
+beside it, which makes the patched ROM twice the size of the original. None of this matters in an
+emulator, but a real cartridge would need an MMC3 board with save RAM.
+
+Importantly, how the stages play isn't changed, and the patch doesn't make them any easier. Getting
+crushed at the bottom of the screen, the Life Downs, items hidden under terrain that has to be shot,
+and the last stage using the weakest stats in the party all stay as they were. Those were design
+decisions from a time when hard and often opaque games were the norm, and after consideration it was
+decided to leave them alone. Where the elements are hidden is also left for the player to find,
+beyond the hints above. A new game starts every hero from nothing, as before.
+
+Tested in Mesen 2 and in RetroArch with the Mesen core. The author played an earlier build through
+to the ending, from before the title menu, the saving and the HOW TO PLAY pages were added. Those
+were tested with scripted runs. It hasn't been tried on a real NES or a flash cartridge. The source
+and notes are at https://github.com/satelliteoflove/kings-knight-improvement
 
 ## News post
 
-King's Knight is a hard game, and like a lot of games from its time it doesn't tell you much of
-what you need to know. The last stage has four spells, each one needs an element from every
-hero's stage (16 in all), and a spell only works while all four heroes are alive. That's a tall
-order, and all of it was left to the manual. If something's missing, you find out in the last
-stage when a spell doesn't work, with no hint as to why. The King's Knight Improvement Patch
-attempts to make the buildup to the last stage less frustrating, and leaves the stages
-themselves alone.
+King's Knight is a hard game, and like a lot of games from its time it doesn't tell you much of what
+you need to know. The last stage has four spells, every spell needs an element from each of the four
+heroes' stages, and all of that was left to the manual. The King's Knight Improvement Patch attempts
+to make the buildup to the last stage less frustrating, and leaves the stages themselves alone.
 
-The main change comes when you reach the last stage. If a hero is dead or an element is
-missing, the hero screen comes up instead. It shows the elements each hero has found as letters
-(A, B, C, D), along with a few short hints. From there you can pick heroes to go back and replay,
-or press Start and go on anyway. In the original, replaying a stage was only described in the
-manual (Reset, then Select at the title screen), and it started that hero over from nothing. Now
-a replayed hero keeps the stats and elements they already had, and anything new they find adds to
-it.
+The game now warns you when you're about to go into the last stage with a hero dead or an element
+missing, and lets you go back and replay a hero's stage without losing what they'd already earned.
+To make the game playable without a copy of the manual, the title screen has a menu with a HOW TO
+PLAY option, which opens five short pages on the items, the elements and the spells. The heroes are
+also saved to battery, so they're no longer lost when the game is turned off.
 
-The patch is also meant to make the game playable for anyone who doesn't have a copy of the
-manual to read, which these days is most people. The title screen now has a menu with NEW GAME,
-HOW TO PLAY and CONTINUE. HOW TO PLAY opens five short pages that cover what the manual did: what
-each item does, the hidden cave and the sphere, the elements and what a spell needs before it
-will work, how the heroes fight as a team in the last stage, and each hero's spell. The pages say
-about as much as the manual did, so where things are hidden is still yours to find.
+The menu, the pages and the saving wouldn't fit on the original cartridge, which is a CNROM board
+with no save memory and only 159 bytes of its program left unused. So the patch converts the game to
+MMC3 (mapper 4) with battery-backed memory, which makes the ROM twice the size of the original.
 
-The heroes are saved to battery as well. In the original they only lasted until the power went
-off, so the whole game had to be played in one sitting. Now they're saved when the fourth hero's
-stage ends and again after every replay, and CONTINUE on the title menu takes you back to them.
-
-None of that would fit on the original cartridge, so the biggest change under the hood is that
-the game moves to a different board. The original is on CNROM, which has no save memory, and its
-32 KB of program had only 159 bytes left unused. The warning and the replays fit in that space
-with nothing to spare, which left no room for a menu or instruction pages, and nowhere to save
-the heroes. The patch converts the game to MMC3 (mapper 4) with battery-backed memory, which
-provides both. The original program sits where it always was, with 194 of its bytes changed, and
-the new code and graphics go in banks added beside it, which makes the ROM twice the size of the
-original. None of this matters in an emulator, but a real cartridge would need an MMC3 board with
-save RAM.
-
-What hasn't changed is how the game plays. Getting crushed at the bottom of the screen, the Life
-Downs and the items hidden under terrain are all still there, so it's still the same (sometimes
-brutally) difficult game.
-
-The patch was made with Claude, Anthropic's AI model, which did the reverse engineering and wrote
-the code and the testing tools under the author's direction. The author played an earlier build
-through to the ending, and the title menu, the saving and the HOW TO PLAY pages, which came after
-that, were tested with scripted runs. It's been tested in Mesen 2 and in RetroArch with the Mesen
-core, but not yet on a real console. The source and notes are on GitHub:
-https://github.com/satelliteoflove/kings-knight-improvement
+The patch was made with Claude, Anthropic's AI model, under the author's direction. So far it's only
+been tested in emulators (Mesen 2, and RetroArch with the Mesen core). The source and notes are on
+GitHub: https://github.com/satelliteoflove/kings-knight-improvement
 
 ## Personal Projects forum post
 
 **King's Knight Improvement Patch**
 
-I've just released a patch for King's Knight on the NES, and I wanted to say a bit about why I
-made it. The short version is that I wanted to fix the biggest frustrations I had with a game I
-could never finish as a kid.
-
-I'd get to the last stage and die there, with no idea why. It turns out the last stage needs
-four spells, each one needs an element from every hero's stage (16 in all), and the spells only
-work with all four heroes alive. That's a tall order, and the game never tells you *any* of it.
-There's a way to go back and replay a hero's stage, but it's only in the manual, and it starts
-that hero over from nothing.
+I've just released a patch for King's Knight on the NES, and I wanted to say a bit about why I made
+it. The short version is that I wanted to fix the biggest frustrations I had with a game I could
+never finish as a kid. I'd get to the last stage and die there (probably to the scrolling screen,
+stuck at the solid wall), with no idea why.
 
 I want to be up front that I built this with Claude, Anthropic's AI model. It did the reverse
 engineering and wrote the code and the testing tools, working under my direction, and I set the
 goals and made final decisions as needed.
 
-So here's what the patch does about it. When you reach the last stage with a hero dead or an
-element missing, it brings up the hero screen, shows you which elements each hero has, and lets
-you pick heroes to go back and replay. A replayed hero keeps everything they'd already earned.
-Honestly, if I'd had that when I was a kid, I'd have been so much happier with this game.
+So the first job was just finding out how the last stage works, and it turns out to ask a *lot*.
+There are four spells, one for each hero. Each spell needs its element from every hero's stage, so
+that's 16 elements, and there's one of each in every stage. Miss a single one and that spell is
+gone. On top of that, the spells only work if all four heroes were alive going in. The game will
+happily let you walk into the last stage with three heroes, and you won't be able to cast anything
+for the whole stage. That's a tall order, and the game never tells you *any* of it.
 
-It also grew a little past that. Most people who try this game now won't have the manual, so
-there's a HOW TO PLAY option on the title screen with a few pages on what the items do and how
-the spells work. It says about what the manual said and no more...where things are hidden is
-still yours to find. The heroes are saved to battery now as well, so you don't lose them when
-you turn the game off, and there's a little crown on the title screen that counts your wins.
+The game does have a way to go back. If you press Reset and then Select at the title screen, you get
+a screen where you can pick heroes and replay their stages. It's only in the manual, though, and it
+only works once you've reached the last stage. It also has a pretty nasty catch: a replayed hero
+starts over from nothing. The manual says you risk losing a hero's items if you don't finish the
+stage, but it turns out you lose them even if you do. In one of the tests, a hero who had all four
+elements and nearly maxed-out stats replayed their stage, picked up one element, and came out with
+just that one and their stats back where they started. And since the last stage uses the *lowest*
+weapon, shield, speed and jump in the party, one weak hero drags the other three down with them. So
+going back to fix one thing could easily leave you worse off than before.
+
+Here's what the patch does about all that. When you reach the last stage with a hero dead or an
+element missing, it brings up that hero screen on its own, shows you which elements each hero has as
+letters (the original used asterisks), and lets you pick heroes to go back and replay. You can also
+just press Start and go on anyway if you want to. A replayed hero keeps everything they'd already
+earned, and anything new they find gets added to it. If they die in the replay they stay dead until
+they clear the stage, but they don't lose anything. Honestly, if I'd had that when I was a kid, I'd
+have been so much happier with this game.
+
+The hints took some thought. The hero screen has a few short ones now, and I didn't want them to
+turn into a walkthrough:
+
+- ALL NEED A B C D
+- B IS IN THE CAVE
+- TOBY'S D VIA ORB IN ARROWS
+
+The last one is there because Toby's element D doesn't exist until you pick up a different item
+first, and I thought that one needed a real hint. Everything else is still yours to find.
+
+It also grew a little past that. Most people who try this game now won't have the manual, and the
+whole point was to make the game playable for them too. So the title screen has a menu now, and one
+of the options is HOW TO PLAY. It's five short pages on what the items do, the hidden cave, the
+elements, how the last stage works and what each hero's spell is for. It says about what the manual
+said and no more...the manual itself just puts a "?" next to one of the items, and I wanted that one
+to stay a mystery. Every line on those pages got checked against the game's code and then tested,
+since the manual doesn't always match what the game actually does (the replay thing above, for one).
+
+The heroes are saved to battery now as well. In the original they were gone as soon as you turned
+the power off, so you had to do all of it in one sitting. Now there's a CONTINUE option on the title
+screen that takes you back to them, and a little crown that counts how many times you've beaten the
+game.
+
+That brings me to the part that people who like the technical side might care about. The first
+version of this patch fit in the original ROM, and only just. The game is on a CNROM board, the
+program is 32 KB, and there were 159 bytes of it free. The warning and the replays used every one of
+them. There was no room for a menu or instruction pages, and CNROM doesn't have any save memory
+anyway. So the game got converted to MMC3 (mapper 4) with battery-backed RAM. The original program
+still sits right where it always did, with 194 of its bytes changed, and the new code and graphics
+live in banks added next to it. The ROM comes out twice the size of the original. That doesn't
+matter in an emulator, but if you want to put it on a real cartridge you'd need an MMC3 board with
+save RAM.
 
 I left the rest alone. Getting crushed by the scrolling, the Life Downs and the items hidden all
-over the place are still there; those were design decisions from back when brutally difficult
-(and often opaque) games were the norm, and I didn't want to change how the game actually plays.
-The intention was to make the game more fair while changing as little as possible.
+over the place are still there; those were design decisions from back when brutally difficult (and
+often opaque) games were the norm, and I didn't want to change how the game actually plays. The
+intention was to make the game more fair while changing as little as possible.
 
-One technical thing worth mentioning is that the saving and the extra pages didn't fit on the
-original board (CNROM), so the game moves to MMC3 with a battery and the ROM is twice the size.
-That doesn't matter in an emulator, but I think it's worth knowing if you're planning to put it
-on real hardware.
+I played an earlier build through to the ending and beat the dragon, though I should say I did it
+with a test build that had infinite health, since I was there to test the patch. The menu, the
+saving and the HOW TO PLAY pages came after that, and those have been tested with scripted runs but
+not by a full playthrough yet.
 
-I played an earlier build through to the ending and beat the dragon, though I should say I did
-it with a test build that had infinite health, since I was there to test the patch. The menu, the
-saving and the HOW TO PLAY pages came after that, and those have been tested with scripted runs.
-
-It's been tested in RetroArch with the Mesen core and in Mesen 2. I haven't been able to try it
-on real hardware, so if anyone runs it on a console or a flash cart, I'd really like to hear how
-it goes. The source and notes are on GitHub:
+It's been tested in RetroArch with the Mesen core and in Mesen 2. I haven't been able to try it on
+real hardware, so if anyone runs it on a console or a flash cart, I'd really like to hear how it
+goes. The source and notes are on GitHub:
 https://github.com/satelliteoflove/kings-knight-improvement
 
 If you run into anything odd, feel free to post here or open an issue there.
