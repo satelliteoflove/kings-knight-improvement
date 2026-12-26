@@ -374,6 +374,9 @@ one on the command line.
 
 ## Slowdown (`tools/scenarios/perf_survey.lua`)
 
+Looked into and found not worth pursuing: the game hardly slows down outside one stretch of stage 5.
+The patch does nothing about slowdown. What the survey found is kept here for reference.
+
 The main loop sets `$19` at `$BB36` and waits for the NMI to clear it. The NMI scrolls the map and
 reads the pad every frame regardless, so when the loop runs long the screen keeps scrolling at full
 speed while the heroes, enemies and shots slow down. A dropped frame is an NMI that finds `$19`
