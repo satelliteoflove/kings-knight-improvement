@@ -3,6 +3,10 @@
 Three texts for the release: the hack page's description, the news post, and the Personal
 Projects forum post. The screenshots for each are listed at the end.
 
+The drafts here are Markdown. `tools/bbcode.py` writes each one out ready to paste, in the site's
+BBCode with one line to a paragraph, as `hack-page.bbcode.txt`, `news.bbcode.txt` and
+`forum-post.bbcode.txt` in `build/release/`. Run it again after any change to the drafts.
+
 ## The file and the form
 
 The file to upload is `build/release/kings-knight-improvement-v1.0.zip`, which holds the BPS
